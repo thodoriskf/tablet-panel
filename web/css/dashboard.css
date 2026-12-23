@@ -1,0 +1,862 @@
+/* Dashboard: four small stat tiles, light pills, and a player that grows while music plays. Also used elsewhere:
+   the "hold for more" sheet, colour scenes with pictures, and long titles that scroll slowly.
+   Fills and titles only move with transform, so nothing is laid out again while they move. */
+.dashL {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+.dashR {
+  grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr) auto;
+}
+.dashR .section {
+  align-content: stretch;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.dashR .section > .grid3 {
+  grid-auto-rows: minmax(0, 1fr);
+}
+
+/* stat tiles: number on top, graph along the bottom edge; tap or hold for the details sheet */
+.stats4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.stats4 .tile {
+  --px: clamp(10px, 1.1vw, 14px);
+  height: clamp(82px, 16.5vh, 134px);
+  padding: clamp(7px, 1.4vh, 12px) var(--px) 0;
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+  gap: 1px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.stats4 .tile:active {
+  background: var(--card2);
+}
+.stats4 .big {
+  font-size: clamp(21px, 4.5vh, 36px);
+  white-space: nowrap;
+  line-height: 1.12;
+}
+.stats4 .big small {
+  font-size: 0.5em;
+}
+.stats4 .big.net {
+  display: grid;
+  font-size: clamp(14px, 2.55vh, 21px);
+  line-height: clamp(16px, 2.52vh, 20.2px);
+  letter-spacing: -0.01em;
+}
+.stats4 .big.net small {
+  font-size: 0.7em;
+}
+.stats4 .big.net i {
+  font-style: normal;
+  display: inline-block;
+  width: 1.05em;
+}
+.stats4 .kv {
+  white-space: nowrap;
+  overflow: hidden;
+  display: flex;
+  gap: 9px;
+  font-size: clamp(10.5px, 1.65vh, 13px);
+}
+.stats4 canvas.spark {
+  width: calc(100% + 2 * var(--px));
+  margin: 0 calc(-1 * var(--px));
+  min-height: 0;
+}
+.stats4 .bar {
+  align-self: end;
+  margin-bottom: clamp(8px, 1.6vh, 13px);
+}
+
+/* pill: one wide touch slider. Drag anywhere = change (relative, so a touch never makes it jump), tap the icon =
+   on/off or mute, hold = more. The fill is a full-width layer that slides. */
+.pill {
+  --ph: clamp(46px, 9.6vh, 78px);
+  --lc: 124, 156, 255;
+  position: relative;
+  height: var(--ph);
+  min-width: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--card2);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(8px, 1vw, 13px);
+  padding: 0 clamp(14px, 1.7vw, 22px) 0 clamp(5px, 1vh, 8px);
+  touch-action: none;
+  cursor: grab;
+}
+.pill > * {
+  position: relative;
+}
+.pill .pf {
+  position: absolute;
+  inset: 0;
+  background: rgba(var(--lc), 0.4);
+  transform: translate3d(-100%, 0, 0);
+  will-change: transform;
+  transition: transform 0.25s ease-out;
+}
+.pill .pf::after {
+  content: '';
+  position: absolute;
+  right: 7px;
+  top: 30%;
+  bottom: 30%;
+  width: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.75);
+  opacity: 0;
+}
+.pill.drag .pf::after {
+  opacity: 1;
+} /* only while dragging: at rest it would cut through the name */
+.pill.drag {
+  cursor: grabbing;
+}
+.pill.drag .pf {
+  transition: none;
+}
+.pill .pi {
+  width: calc(var(--ph) - clamp(10px, 2vh, 16px));
+  height: calc(var(--ph) - clamp(10px, 2vh, 16px));
+  border-radius: 50%;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(8, 10, 15, 0.42);
+  color: rgb(var(--lc));
+}
+.pill .pi svg {
+  width: 46%;
+  height: 46%;
+}
+.pill .pn {
+  display: grid;
+  min-width: 0;
+  line-height: 1.25;
+  pointer-events: none;
+}
+.pill .pn b {
+  font-size: clamp(13px, 2.2vh, 17.5px);
+  font-weight: 650;
+}
+.pill .pn small {
+  font-size: clamp(10.5px, 1.6vh, 13px);
+  color: rgba(255, 255, 255, 0.66);
+}
+.pill .pn b,
+.pill .pn small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pill .pp {
+  font-size: clamp(16px, 2.9vh, 23px);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  pointer-events: none;
+}
+.pill > input {
+  display: none;
+}
+.pill.light:not(.lit) .pi {
+  color: var(--dim);
+  background: var(--card3);
+}
+.pill.light:not(.lit) .pp {
+  color: var(--dim);
+}
+.pill.offline {
+  opacity: 0.5;
+}
+.pill .pi.muted {
+  color: var(--bad);
+}
+.pill:has(.pi.muted) .pf {
+  opacity: 0.35;
+}
+
+/* the immersive tint colours the cards until they match --card2: there, tint the tracks too, or a pill has no visible end */
+body.tint-immersive :is(.pill, .sndout, .dn-art, .mo-kv div) {
+  background: color-mix(in srgb, rgb(var(--amb)) 14%, var(--card2));
+}
+
+/* lights on the dashboard: the pills stay put; the scene pictures under them make room for the player */
+.lcard {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: clamp(6px, 1.2vh, 10px);
+}
+.lcard .label .r {
+  font-size: 12px;
+  color: var(--dim);
+}
+.pills {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.pills[data-n='1'] {
+  grid-template-columns: 1fr;
+}
+.gal {
+  display: grid;
+  grid-template-columns: repeat(var(--gc, 4), minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 8px;
+  min-height: 0;
+}
+.gal button {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 15px;
+  background-size: cover;
+  background-position: 50% 72%;
+}
+.gal button span {
+  position: absolute;
+  left: 10px;
+  bottom: 6px;
+  right: 34px;
+  text-align: left;
+  font-size: clamp(11px, 1.7vh, 13.5px);
+  font-weight: 650;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gal button i {
+  position: absolute;
+  bottom: 9px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.8);
+}
+.gal button i:nth-of-type(1) {
+  right: 20px;
+}
+.gal button i:nth-of-type(2) {
+  right: 9px;
+}
+.gal button.sel {
+  box-shadow: inset 0 0 0 3px #fff;
+}
+/* the dashboard has only the four white scenes: one row of bigger pictures, with their values */
+#dashGal button {
+  background-position: 50% 50%;
+}
+#dashGal button span {
+  left: 12px;
+  right: 8px;
+  bottom: 9px;
+  font-size: clamp(12px, 1.95vh, 15.5px);
+  line-height: 1.25;
+}
+#dashGal button small {
+  display: block;
+  font-size: 0.78em;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.78);
+}
+#gal {
+  --gc: 6;
+  grid-auto-rows: clamp(30px, 5.5vh, 44px);
+}
+#gal button span {
+  font-size: clamp(11px, 1.6vh, 12.8px);
+  left: 9px;
+  right: 26px;
+}
+#gal button i {
+  width: 8px;
+  height: 8px;
+}
+#gal button i:nth-of-type(1) {
+  right: 14px;
+}
+#gal button i:nth-of-type(2) {
+  right: 8px;
+}
+body.pcoff .page[data-page='dash'] .card.lcard {
+  opacity: 1;
+} /* the tablet runs the lights itself */
+
+/* Lights and player share one zone. Both sizes of the player are always laid out; switching only slides things
+   (transform + opacity), so the tablet never lays out or repaints anything while it moves:
+   - .rev is a rounded window that clips its card. The player's card slides up inside its window (it seems to grow
+     from the bottom); the lights' window slides up while its card slides down by as much (it seems to shrink).
+   - --d is the difference between the two player heights: every move is exactly that far.
+   - --w: the browser redraws a card once when it starts to slide (100+ ms on this tablet), so every move starts
+     this much later, with the redraw already done. */
+.zone {
+  position: relative;
+  min-height: 0;
+  --w: 0.32s;
+  --e: 0.5s cubic-bezier(0.4, 0, 0.1, 1) var(--w);
+  --pad: clamp(9px, 1.6vh, 13px);
+  --art: clamp(104px, 23.5vh, 190px);
+  --hs: clamp(48px, 8.7vh, 70px);
+  --hb: calc(var(--art) + 2 * var(--pad) + 2px);
+  --d: calc(var(--hb) - var(--hs));
+}
+.rev {
+  position: absolute;
+  left: 0;
+  right: 0;
+  overflow: hidden;
+  border-radius: var(--r);
+  pointer-events: none;
+}
+.rev > .card {
+  height: 100%;
+  border-bottom-color: transparent;
+  pointer-events: auto;
+}
+.rev::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: var(--r);
+  border-bottom: 1px solid var(--line);
+  border-radius: 0 0 var(--r) var(--r);
+}
+.rev-l {
+  top: 0;
+  bottom: calc(var(--hs) + var(--gap));
+}
+.rev-p {
+  bottom: 0;
+  height: var(--hb);
+}
+.rev-l,
+.rev-l > .card,
+.rev-p > .card {
+  will-change: transform;
+  transition: transform var(--e);
+}
+.rev-p > .card {
+  transform: translate3d(0, var(--d), 0);
+}
+.playing .rev-p > .card {
+  transform: translate3d(0, 0, 0);
+}
+.playing .rev-l {
+  transform: translate3d(0, calc(-1 * var(--d)), 0);
+}
+.playing .rev-l > .card {
+  transform: translate3d(0, var(--d), 0);
+}
+.lcard .gal {
+  transition: opacity 0.32s ease-out var(--w);
+  will-change: opacity;
+}
+.playing .lcard .gal {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dnp {
+  padding: 0;
+}
+.dnp.col {
+  background: linear-gradient(100deg, rgba(var(--nc), var(--npA)), transparent 75%), var(--card);
+}
+body.tint-immersive .dnp.col {
+  background:
+    linear-gradient(100deg, rgba(var(--nc), var(--npA)), transparent 75%),
+    color-mix(in srgb, rgb(var(--amb)) 7%, var(--card));
+}
+.dn-art {
+  position: absolute;
+  left: var(--pad);
+  top: var(--pad);
+  width: var(--art);
+  height: var(--art);
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--card2);
+  transform-origin: 0 0;
+  transition: transform var(--e);
+  transform: translate3d(0, calc((var(--hs) - 0.255 * var(--art)) / 2 - var(--pad) - 1px), 0)
+    scale(0.255);
+}
+.playing .dn-art {
+  transform: translate3d(0, 0, 0) scale(1);
+}
+.dn-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.dn-art .artph {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: var(--dim);
+}
+.dn-art .artph svg {
+  width: 46%;
+  height: 46%;
+}
+.dn-slim,
+.dn-big {
+  position: absolute;
+  will-change: opacity;
+}
+.dn-slim {
+  left: calc(var(--pad) + 0.255 * var(--art) + 14px);
+  right: 14px;
+  top: 0;
+  height: calc(var(--hs) - 2px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  transition: opacity 0.22s ease-out calc(var(--w) + 0.24s);
+}
+.dn-big {
+  left: calc(var(--art) + 2 * var(--pad) + 5px);
+  right: var(--pad);
+  top: var(--pad);
+  height: var(--art);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  gap: clamp(5px, 1.1vh, 9px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease-out var(--w);
+}
+.prep .dn-slim,
+.prep .dn-big {
+  opacity: 0.02;
+} /* drawn once before it is needed: no blank first frames */
+.dashL:not(.playing).prep .dn-slim,
+.playing.prep .dn-big {
+  opacity: 1;
+}
+.playing .dn-slim {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease-out var(--w);
+}
+.playing .dn-big {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 0.28s ease-out calc(var(--w) + 0.2s);
+}
+.dashL.still :is(.rev, .rev > .card, .dn-art, .dn-slim, .dn-big, .gal) {
+  transition: none;
+}
+
+.dn-t {
+  display: grid;
+  min-width: 0;
+  line-height: 1.3;
+}
+.dn-t b {
+  font-weight: 650;
+  font-size: clamp(13px, 2vh, 16px);
+}
+.dn-t > span {
+  color: var(--muted);
+  font-size: clamp(11px, 1.7vh, 13.5px);
+}
+.dn-big .dn-t b {
+  font-size: clamp(15px, 2.7vh, 22px);
+}
+.dn-big .dn-t > span {
+  font-size: clamp(12px, 1.9vh, 15px);
+}
+.dn-c {
+  display: flex;
+  gap: 8px;
+}
+.dn-c button {
+  width: clamp(44px, 4.4vw, 56px);
+  height: clamp(34px, 5.8vh, 46px);
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+.dn-c svg {
+  width: 24px;
+  height: 24px;
+}
+.dn-big .dn-c {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.dn-big .dn-c button {
+  width: auto;
+  height: clamp(32px, 5.9vh, 48px);
+}
+.dnp:not(.has) .dn-slim button:not([data-action='media.playpause']) {
+  display: none;
+}
+.dn-ly {
+  display: grid;
+  align-content: center;
+  gap: 1px;
+  min-height: 0;
+  overflow: hidden;
+}
+.dn-ly p {
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dn-ly p:first-child {
+  font-size: clamp(13px, 2.35vh, 18.5px);
+  font-weight: 650;
+  color: #fff;
+}
+.dn-ly p:last-child {
+  font-size: clamp(11.5px, 1.85vh, 14.5px);
+  color: rgba(255, 255, 255, 0.42);
+  font-weight: 600;
+}
+.dn-ly.long p:first-child {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-height: 1.22;
+}
+.dn-ly.long p:last-child {
+  display: none;
+}
+.dn-bar {
+  height: 7px;
+  position: relative;
+}
+.dn-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.13);
+}
+.dn-bar > span > i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: 6px;
+  background: #fff;
+  transform: translateX(-100%);
+  transition: transform 0.5s linear;
+  will-change: transform;
+}
+.dn-bar::before {
+  content: '';
+  position: absolute;
+  inset: -9px 0;
+} /* bigger touch target */
+
+/* sound card: always in the same place, whatever plays */
+.snd {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--gap);
+  align-items: stretch;
+}
+.snd .mic {
+  width: clamp(84px, 15vh, 122px);
+}
+.sndr {
+  display: grid;
+  gap: clamp(7px, 1.3vh, 11px);
+  min-width: 0;
+}
+.sndout {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: clamp(6px, 1.25vh, 11px) 16px;
+  font-weight: 600;
+  font-size: clamp(12px, 1.8vh, 14.5px);
+  text-align: left;
+}
+.sndout svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--muted);
+}
+.sndout span {
+  flex: 1;
+  min-width: 0;
+}
+.sndout small {
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 0.9em;
+  white-space: nowrap;
+}
+
+/* hold for more: a sheet from the bottom edge. Closes by swiping it down, tapping outside, or 25 s after the last touch */
+.modal.more {
+  place-items: end center;
+  padding: 0;
+  background: rgba(5, 6, 8, 0.62);
+}
+.mo-sheet {
+  width: min(940px, 96vw);
+  max-height: 88vh;
+  border-radius: 28px 28px 0 0;
+  padding: 8px 22px 22px;
+  border-bottom: 0;
+  gap: 10px;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  will-change: transform;
+  animation: moin 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes moin {
+  from {
+    transform: translate3d(0, 60%, 0);
+  }
+}
+.mo-grab {
+  display: grid;
+  place-items: center;
+  height: 14px;
+}
+.mo-grab i {
+  width: 46px;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.22);
+}
+.mo-sheet .sh-head b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mo-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+}
+.mo-pane {
+  display: none;
+}
+.mo-pane.on {
+  display: grid;
+}
+.mo-pane .sp-sound {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px 26px;
+  overflow: visible;
+}
+.mo-pane .sp-sound > .section:last-child {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+.mo-l.bulb {
+  background: none;
+  border: 0;
+  gap: clamp(10px, 2.2vh, 18px);
+  grid-template-rows: none;
+  align-content: start;
+}
+.mo-l .top2 {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.mo-l .swatches {
+  justify-content: space-between;
+}
+.mo-l.locked .swatches {
+  opacity: 0.35;
+  pointer-events: none;
+}
+.mo-l .swatches button {
+  width: clamp(34px, 6.6vh, 52px);
+  height: clamp(34px, 6.6vh, 52px);
+}
+.mo-pc {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 12px 26px;
+}
+.mo-pc .seg {
+  grid-column: 1 / -1;
+}
+.mo-pc .seg button {
+  padding: clamp(7px, 1.5vh, 12px) 4px;
+}
+.mo-pcl {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+.mo-pcl canvas.spark {
+  height: clamp(70px, 17vh, 140px);
+}
+.mo-kv {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.mo-kv div {
+  background: var(--card2);
+  border-radius: 14px;
+  padding: clamp(6px, 1.2vh, 10px) 12px;
+  min-width: 0;
+}
+.mo-kv small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+.mo-kv b {
+  font-size: clamp(14px, 2.2vh, 17px);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.mo-top {
+  display: grid;
+  gap: 9px;
+  align-content: start;
+}
+.mo-top .tp {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 10px;
+  font-size: clamp(12.5px, 1.9vh, 15px);
+  color: var(--muted);
+}
+.mo-top .tp b {
+  color: var(--text);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mo-top .tp .bar {
+  grid-column: 1 / -1;
+  height: 4px;
+}
+.mo-top .tp .bar > i {
+  transition: none;
+  will-change: auto;
+  background: var(--c-mem);
+}
+
+/* weather icons: Meteocons */
+.mi {
+  width: 1.34em;
+  height: 1.34em;
+  vertical-align: -0.32em;
+  display: inline-block;
+  object-fit: contain;
+}
+.wx .ic .mi,
+.wx-ic .mi,
+.dk-wxnow .ic .mi {
+  vertical-align: top;
+}
+.wx .ic,
+.dk-wxnow .ic {
+  display: grid;
+}
+.dk-hours div i .mi {
+  vertical-align: middle;
+}
+.wx-hicons .mi {
+  width: 1.6em;
+  height: 1.6em;
+}
+
+/* long titles: the text glides inside its box (JS starts one slow pass at a time, only for text that doesn't fit) */
+.mq {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: clip !important;
+}
+.mq > span {
+  display: inline-block;
+  white-space: nowrap;
+}
+.dk-npt .mq > span {
+  color: inherit;
+  font-size: inherit;
+}
+.mq.over {
+  text-align: left !important;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 22px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 22px), transparent);
+}
+.mq.over > span {
+  padding-right: 24px;
+}
+
+/* lights page: white scenes in one line, the colour gallery under them */
+.scenes button {
+  flex-direction: row;
+  justify-content: center;
+  gap: 8px;
+  padding: clamp(6px, 1.3vh, 10px) 6px;
+}
+.scenes button span {
+  font-size: 1.25em;
+}
+.scenes button div {
+  display: grid;
+  text-align: left;
+  line-height: 1.2;
+}
+
+@media (max-height: 600px) {
+  .dashR .section .ib {
+    padding: 3px 8px !important;
+  }
+  .stats4 .kv span:nth-child(n + 2) {
+    display: none;
+  }
+  .lcard .label {
+    display: none;
+  } /* the pills have the lights' names on them */
+  .lcard {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .zone {
+    --art: 112px;
+  }
+  .dn-ly.long p:first-child {
+    -webkit-line-clamp: 1;
+  }
+  .mo-sheet {
+    padding: 6px 16px 12px;
+    gap: 6px;
+  }
+  #gal {
+    grid-auto-rows: 30px;
+  }
+  .gal button i {
+    display: none;
+  }
+  .gal button span {
+    left: 8px;
+    right: 6px;
+    bottom: 4px;
+  }
+  [data-page='lights'] .bulb {
+    gap: 5px;
+  }
+}

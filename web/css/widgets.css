@@ -1,0 +1,422 @@
+/* Synced lyrics, volume mixer, smart stack, page overview, album tint and automatic page switches */
+/* album tint: Off / Subtle / Vivid / Immersive (Settings > Panel) */
+body {
+  --ambA: 0.1;
+  --npA: 0.22;
+}
+body.tint-off {
+  --ambA: 0;
+  --npA: 0;
+}
+body.tint-vivid {
+  --ambA: 0.2;
+  --npA: 0.36;
+}
+body.tint-immersive {
+  --ambA: 0.24;
+  --npA: 0.42;
+}
+body::before {
+  background:
+    radial-gradient(60% 70% at 100% 0%, rgba(var(--amb), var(--ambA)), transparent 70%),
+    radial-gradient(50% 60% at 0% 100%, rgba(124, 156, 255, 0.06), transparent 70%);
+}
+body.tint-vivid::before,
+body.tint-immersive::before {
+  background:
+    radial-gradient(60% 70% at 100% 0%, rgba(var(--amb), var(--ambA)), transparent 70%),
+    radial-gradient(55% 65% at 0% 100%, rgba(var(--amb), calc(var(--ambA) * 0.6)), transparent 70%);
+}
+body.tint-immersive .card {
+  background: color-mix(in srgb, rgb(var(--amb)) 7%, var(--card));
+}
+body.tint-immersive .nav {
+  background: color-mix(in srgb, rgb(var(--amb)) 9%, rgb(19, 22, 29));
+}
+body.tint-immersive .nav button.on {
+  background: rgba(var(--amb), 0.22);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(var(--amb), 0.5);
+}
+
+/* synced lyrics, in place of the cover art */
+.np .artwrap {
+  position: relative;
+}
+.lyrBtn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 650;
+  color: #d5dae6;
+  background: rgba(0, 0, 0, 0.3);
+}
+.np.has-media .lyrBtn {
+  display: flex;
+}
+.lyrBtn svg {
+  width: 15px;
+  height: 15px;
+}
+.lyrBtn.sel {
+  background: rgba(255, 255, 255, 0.92);
+  color: #0b0d12;
+  box-shadow: none;
+}
+.lyr {
+  display: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent);
+  mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent);
+}
+.np.lyrics .lyr {
+  display: block;
+}
+.np.lyrics .art {
+  visibility: hidden;
+}
+.lyr-in {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  padding: 0 5%;
+  text-align: center;
+  will-change: transform;
+  transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.lyr-in p {
+  margin: 0;
+  padding: 0.3em 0;
+  font-size: clamp(17px, 3.1vh, 27px);
+  font-weight: 700;
+  line-height: 1.25;
+  color: rgba(255, 255, 255, 0.24);
+}
+.lyr-in p.near {
+  color: rgba(255, 255, 255, 0.45);
+}
+.lyr-in p.on {
+  color: #fff;
+}
+.lyr-msg {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  text-align: center;
+  padding: 20px;
+  font-size: 16px;
+}
+.lyr-plain {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  white-space: pre-line;
+  text-align: center;
+  color: #d5d9e4;
+  padding: 34px 6%;
+  font-size: clamp(14px, 2.3vh, 18px);
+  line-height: 1.6;
+  -webkit-mask-image: none;
+}
+.dk-lyr {
+  display: block;
+  margin-top: 6px;
+  color: #fff;
+  font-weight: 600;
+  font-size: clamp(14px, 2.4vh, 20px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dk-lyr:empty {
+  display: none;
+}
+
+/* volume mixer: app icons, and one switch for every microphone */
+.mx {
+  grid-template-columns: 10.5em auto 1fr 3em;
+}
+.mx .n {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.mx .n > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mx .mxi {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  object-fit: contain;
+  border-radius: 7px;
+}
+.mx .mxi.ph {
+  background: var(--card3);
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.mx.idle .mxi {
+  opacity: 0.55;
+}
+.micall {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--muted);
+  background: var(--card2);
+}
+.micall svg {
+  width: 14px;
+  height: 14px;
+}
+.micall.on {
+  background: rgba(255, 93, 93, 0.2);
+  color: #ffb9b9;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 93, 93, 0.5);
+}
+
+/* smart stack: one card, several views that take turns (swipe up/down or tap the dots) */
+.stack .stk-body {
+  display: grid;
+  margin-top: 8px;
+  touch-action: pan-x;
+}
+.stk-sl {
+  grid-area: 1 / 1;
+  min-width: 0;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 0.35s,
+    visibility 0s 0.35s;
+}
+.stk-sl.on {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.35s;
+}
+.stack .top {
+  margin-top: 0;
+}
+.stk-dots {
+  display: flex;
+  gap: 4px;
+  padding: 4px 2px;
+  margin-left: auto;
+}
+.stk-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--card3);
+}
+.stk-dots i.on {
+  background: #a3a9ba;
+}
+.stk-hours {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 4px;
+  text-align: center;
+  color: var(--muted);
+  font-size: clamp(11px, 1.7vh, 14px);
+}
+.stk-hours b {
+  display: block;
+  color: var(--text);
+  font-weight: 600;
+  font-size: clamp(12px, 1.9vh, 15px);
+}
+.stk-list {
+  display: grid;
+  gap: 5px;
+  color: var(--muted);
+  font-size: clamp(11px, 1.8vh, 15px);
+}
+.stk-list div {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.stk-list b {
+  color: var(--text);
+  font-weight: 600;
+}
+.stk-list .warn b {
+  color: var(--warn);
+}
+.stk-empty {
+  color: var(--muted);
+  font-size: clamp(11px, 1.8vh, 15px);
+}
+
+/* page overview: long-press the dock (or an empty spot) */
+.ovw {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  background: rgba(6, 7, 10, 0.95);
+  display: none;
+  padding: 5vh 5vw;
+  align-content: center;
+  gap: 18px;
+}
+.ovw.show {
+  display: grid;
+}
+.ovw-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 20px;
+}
+.ovw-head .sub {
+  font-size: 14px;
+}
+.ovw-head .sp {
+  flex: 1;
+}
+.ovw-head button {
+  padding: 10px 18px;
+  font-weight: 650;
+}
+.ovw-head .done {
+  background: rgba(124, 156, 255, 0.25);
+  color: #e3e9ff;
+}
+.ovw-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+}
+.ovw-t {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding: 18px;
+  border-radius: 22px;
+  background: var(--card);
+  min-height: 160px;
+  position: relative;
+}
+.ovw-t > svg {
+  width: 30px;
+  height: 30px;
+  color: #a9bdff;
+}
+.ovw-t b {
+  font-size: 18px;
+}
+.ovw-t .sub {
+  line-height: 1.4;
+  min-height: 2.8em;
+}
+.ovw-t.cur {
+  box-shadow: inset 0 0 0 2px rgba(124, 156, 255, 0.6);
+}
+.ovw-t.off > svg,
+.ovw-t.off b,
+.ovw-t.off .sub {
+  opacity: 0.35;
+}
+.ovw-t .hm {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  font-size: 12px;
+  font-weight: 650;
+  color: #ffd36e;
+}
+.ovw-ed {
+  display: none;
+  gap: 6px;
+}
+.ovw.edit .ovw-ed {
+  display: flex;
+}
+.ovw-ed button {
+  flex: 1;
+  padding: 9px 0;
+  font-size: 13px;
+  font-weight: 650;
+  background: var(--card2);
+}
+.ovw-ed button.sel {
+  color: #ffe3a8;
+  background: rgba(255, 207, 110, 0.16);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 207, 110, 0.45);
+}
+@media (max-height: 600px) {
+  .ovw {
+    padding: 3vh 4vw;
+    gap: 12px;
+  }
+  .ovw-t {
+    min-height: 120px;
+    padding: 12px;
+  }
+  .ovw-t .sub {
+    font-size: 12px;
+  }
+}
+
+/* automatic page switch: asks first, with a countdown */
+.suggest {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 7px 7px 18px;
+  border-radius: 999px;
+  background: #1c2130;
+  border: 1px solid rgba(124, 156, 255, 0.4);
+  font-weight: 600;
+  white-space: nowrap;
+  transform: translate(-50%, -160%);
+  transition: transform 0.3s;
+}
+.suggest.show {
+  transform: translate(-50%, 0);
+}
+.suggest button {
+  padding: 8px 15px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.suggest .go {
+  background: rgba(124, 156, 255, 0.28);
+  color: #e3e9ff;
+}
+
+.set-tabs {
+  grid-template-columns: repeat(6, 1fr);
+}

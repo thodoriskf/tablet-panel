@@ -1,0 +1,605 @@
+/* sheets and pop-ups */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 6, 8, 0.88);
+  display: none;
+  place-items: center;
+  z-index: 8;
+  padding: 3vh;
+}
+.modal.show {
+  display: grid;
+}
+.modal img {
+  max-width: 100%;
+  max-height: 82vh;
+  border-radius: 12px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+.modal p {
+  text-align: center;
+  color: var(--muted);
+  margin: 12px 0 0;
+}
+body.pcoff .page:not([data-page='lights']) .card {
+  opacity: 0.45;
+}
+.gate {
+  position: fixed;
+  inset: 0;
+  display: none;
+  place-items: center;
+  background: var(--bg);
+  text-align: center;
+  padding: 30px;
+  z-index: 10;
+}
+.gate.show {
+  display: grid;
+}
+/* Theme: borderless soft surfaces, a colour for each area, real app icons, sentence-case titles, an ambient
+   glow in the album colour, and targets big enough for a screen about a metre away.
+   Cheap to draw: no backdrop-filter, no animated gradients. */
+:root {
+  --bg: #0b0d12;
+  --card: #13161d;
+  --card2: #1b1f28;
+  --card3: #222733;
+  --line: rgba(255, 255, 255, 0.055);
+  --text: #eef0f5;
+  --muted: #8e95a8;
+  --dim: #596074;
+  --accent: #7c9cff;
+  --c-cpu: #6f9bff;
+  --c-gpu: #3fd69a;
+  --c-mem: #b08cff;
+  --c-net: #ffb45c;
+  --c-light: #ffcf6e;
+  --r: 22px;
+  --amb: 124, 156, 255;
+}
+body {
+  background:
+    radial-gradient(60% 70% at 100% 0%, rgba(var(--amb), 0.1), transparent 70%),
+    radial-gradient(50% 60% at 0% 100%, rgba(124, 156, 255, 0.06), transparent 70%), var(--bg);
+  transition: background 1.5s;
+}
+html {
+  background: var(--bg);
+}
+.card {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.028), rgba(255, 255, 255, 0) 40%), var(--card);
+  border: 1px solid var(--line);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.03) inset,
+    0 10px 28px rgba(0, 0, 0, 0.28);
+}
+.label {
+  text-transform: none;
+  letter-spacing: 0.01em;
+  font-size: clamp(12px, 1.75vh, 14px);
+  color: #a3a9ba;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.label .r {
+  margin-left: auto;
+  float: none;
+  color: var(--muted);
+}
+[style*='--c:'] > .label::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+  background: var(--c);
+  box-shadow: 0 0 10px var(--c);
+  flex: none;
+}
+.tile .big {
+  color: #fff;
+}
+.tile .bar > i,
+.tile .cores i {
+  background: var(--c, var(--accent));
+}
+.bar {
+  background: var(--card3);
+}
+
+/* buttons: soft filled shapes instead of outlined boxes */
+button {
+  background: var(--card2);
+  border-color: transparent;
+  border-radius: 16px;
+}
+button:active {
+  transform: scale(0.95);
+  background: var(--card3);
+}
+button.flash {
+  border-color: transparent;
+  background: rgba(124, 156, 255, 0.22);
+}
+button.sel {
+  border-color: transparent;
+  background: rgba(124, 156, 255, 0.16);
+  color: #dfe7ff;
+  box-shadow: inset 0 0 0 1.5px rgba(124, 156, 255, 0.45);
+}
+.iconbtn {
+  background: var(--card2);
+  border-color: transparent;
+  border-radius: 14px;
+  width: 42px;
+  height: 42px;
+}
+/* app + shortcut buttons: icon then name, in one row (fits the short 853x533 layout too) */
+.ib {
+  flex-direction: row !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  padding: clamp(7px, 1.3vh, 11px) 12px !important;
+  text-align: left;
+  font-weight: 600;
+}
+.ib > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ib img {
+  width: clamp(24px, 4vh, 32px);
+  height: clamp(24px, 4vh, 32px);
+  flex: none;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+}
+.ib .sh {
+  width: clamp(26px, 4.2vh, 34px);
+  height: clamp(26px, 4.2vh, 34px);
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: rgba(var(--sc), 0.16);
+  color: rgb(var(--sc));
+}
+.ib .sh svg {
+  width: 58%;
+  height: 58%;
+}
+.grid3.inline .btn svg {
+  color: rgb(var(--sc, 160, 168, 190));
+}
+.grid3.inline .btn {
+  --sc: 160, 168, 190;
+}
+.grid3.inline .btn[data-action='lock'] {
+  --sc: 124, 156, 255;
+}
+.grid3.inline .btn[data-action='screenshot'] {
+  --sc: 63, 214, 154;
+}
+.grid3.inline #sleep {
+  --sc: 176, 140, 255;
+}
+
+/* mic: a status tile, not an alarm */
+.mic.muted {
+  background: linear-gradient(160deg, rgba(255, 93, 93, 0.22), rgba(255, 93, 93, 0.08));
+  border-color: rgba(255, 93, 93, 0.45);
+  color: #ffb9b9;
+}
+.mic.live {
+  background: linear-gradient(160deg, rgba(63, 214, 154, 0.22), rgba(63, 214, 154, 0.07));
+  border-color: rgba(63, 214, 154, 0.4);
+  color: #b8f5d9;
+}
+
+/* sliders: thicker track, ringed thumb */
+input[type='range']::-webkit-slider-runnable-track {
+  height: 12px;
+  border-radius: 8px;
+  background: linear-gradient(
+    to right,
+    var(--fill, var(--accent)) var(--p, 50%),
+    var(--card3) var(--p, 50%)
+  );
+}
+input[type='range']::-webkit-slider-thumb {
+  width: 26px;
+  height: 26px;
+  margin-top: -7px;
+  border: 4px solid var(--fill, var(--accent));
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+}
+
+/* segmented controls */
+.seg {
+  background: var(--card2);
+  border-color: transparent;
+  border-radius: 18px;
+}
+.seg button {
+  border-radius: 14px;
+  background: transparent;
+}
+.seg button.sel {
+  background: var(--card3);
+  color: #fff;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(124, 156, 255, 0.45),
+    0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* nav: a floating dock with icons */
+.nav {
+  background: rgba(19, 22, 29, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  padding: 5px;
+  gap: 2px;
+}
+.nav button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: 0;
+}
+.nav button svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.nav button.on {
+  background: rgba(124, 156, 255, 0.16);
+  color: #e3e9ff;
+  box-shadow: inset 0 0 0 1px rgba(124, 156, 255, 0.35);
+}
+
+/* media page: the album colour reaches the whole page, the art casts a glow */
+.np .art {
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+.np .ctrl3 button[data-action='media.playpause'] {
+  background: #fff;
+  color: #0b0d12;
+}
+.ctrl3 button[data-action='media.playpause'] {
+  background: rgba(255, 255, 255, 0.92);
+  color: #0b0d12;
+}
+.outs button {
+  border: 1px solid transparent;
+}
+.outs button.sel {
+  background: rgba(124, 156, 255, 0.14);
+  box-shadow: inset 0 0 0 1.5px rgba(124, 156, 255, 0.45);
+}
+.temps > div,
+.days div {
+  background: var(--card2);
+  border-radius: 16px;
+}
+
+/* lights: the switch glows in the bulb's colour */
+.sw {
+  background: var(--card3);
+  border: 0;
+}
+.sw.on {
+  background: rgba(255, 207, 110, 0.28);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 207, 110, 0.55);
+}
+.bulb.lit {
+  background:
+    radial-gradient(110% 130% at 0% 0%, rgba(var(--lc), 0.2), transparent 62%), var(--card);
+  border-color: rgba(var(--lc), 0.3);
+}
+.scenes button {
+  background: var(--card2);
+}
+.toast {
+  border-radius: 16px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+}
+input.ct::-webkit-slider-thumb,
+input.hue::-webkit-slider-thumb {
+  border-color: rgba(20, 22, 28, 0.55);
+}
+
+/* light cards */
+.bulb {
+  --lb: 0;
+  align-content: stretch;
+  grid-template-rows: auto auto 1fr auto;
+}
+.bulb .top2 {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 14px;
+}
+.bshape {
+  width: clamp(42px, 7.4vh, 58px);
+  height: clamp(42px, 7.4vh, 58px);
+  border-radius: 50%;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: var(--card3);
+  color: var(--dim);
+  border: 0;
+  transition:
+    background 0.5s,
+    color 0.5s,
+    box-shadow 0.5s;
+}
+.bshape svg {
+  width: 50%;
+  height: 50%;
+}
+.bulb.lit .bshape {
+  background: rgba(var(--lc), 0.22);
+  color: rgb(var(--lc));
+  box-shadow: 0 0 calc(30px * var(--lb)) rgba(var(--lc), 0.5);
+}
+.bulb h3 {
+  font-size: clamp(17px, 2.8vh, 23px);
+}
+.bulb .bname {
+  min-width: 0;
+}
+.bpct {
+  font-size: clamp(22px, 4.4vh, 36px);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+.bulb.off .bpct {
+  color: var(--dim);
+}
+.bulb.lit {
+  background:
+    radial-gradient(
+      120% 140% at 0% 0%,
+      rgba(var(--lc), calc(0.06 + 0.2 * var(--lb))),
+      transparent 65%
+    ),
+    var(--card);
+  border-color: rgba(var(--lc), calc(0.12 + 0.3 * var(--lb)));
+}
+/* brightness: one big bar, filled with the light's own colour */
+.bigsl {
+  --bh: clamp(44px, 8vh, 64px);
+  align-self: center;
+}
+.bigsl input {
+  height: var(--bh) !important;
+}
+.bigsl input::-webkit-slider-runnable-track {
+  height: var(--bh);
+  border-radius: 18px;
+  background:
+    linear-gradient(
+      to right,
+      rgba(var(--lc), 0.9) var(--p, 50%),
+      rgba(var(--lc), 0.1) var(--p, 50%)
+    ),
+    var(--card3) !important;
+}
+.bulb.off .bigsl input::-webkit-slider-runnable-track {
+  background: linear-gradient(
+    to right,
+    #353a46 var(--p, 50%),
+    var(--card3) var(--p, 50%)
+  ) !important;
+}
+.bigsl input::-webkit-slider-thumb {
+  width: 6px;
+  height: calc(var(--bh) - 18px);
+  margin-top: 9px;
+  border: 0;
+  border-radius: 3px;
+  background: #fff;
+  box-shadow:
+    0 0 0 3px rgba(0, 0, 0, 0.18),
+    0 2px 8px rgba(0, 0, 0, 0.4);
+}
+.bulb.off .lrow,
+.bulb.off .swatches {
+  opacity: 0.5;
+}
+/* warmth + colour side by side */
+.duo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.duo > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.duo .k {
+  width: auto;
+  display: flex;
+  justify-content: space-between;
+}
+.duo .k b {
+  color: var(--text);
+  font-weight: 600;
+}
+.duo input[type='range'] {
+  height: 30px;
+}
+.duo input::-webkit-slider-runnable-track {
+  height: 10px;
+}
+.duo input::-webkit-slider-thumb {
+  width: 22px;
+  height: 22px;
+  margin-top: -6px;
+  border-width: 3px;
+}
+/* scenes: each tile tinted with its mood */
+.scenes button {
+  border: 0;
+  color: #fff;
+}
+.scenes [data-scene='bright'] {
+  background: linear-gradient(140deg, rgba(214, 230, 255, 0.3), rgba(140, 170, 255, 0.08));
+}
+.scenes [data-scene='relax'] {
+  background: linear-gradient(140deg, rgba(255, 176, 84, 0.32), rgba(255, 120, 40, 0.08));
+}
+.scenes [data-scene='movie'] {
+  background: linear-gradient(140deg, rgba(150, 96, 255, 0.32), rgba(255, 110, 60, 0.1));
+}
+.scenes [data-scene='night'] {
+  background: linear-gradient(140deg, rgba(255, 96, 48, 0.24), rgba(90, 30, 15, 0.18));
+}
+.scenes button small {
+  color: rgba(255, 255, 255, 0.6);
+}
+.seg.sync button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.seg.sync button svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.grid2 > .allon,
+.grid2 > .alloff {
+  flex-direction: row;
+  gap: 10px;
+}
+.grid2 > .allon svg,
+.grid2 > .alloff svg {
+  width: 20px;
+  height: 20px;
+}
+.allon {
+  background: rgba(255, 207, 110, 0.14);
+  color: #ffe3a8;
+}
+.swatches button {
+  border: 0;
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 255, 255, 0.15),
+    0 4px 12px rgba(0, 0, 0, 0.35);
+}
+@media (max-height: 600px) {
+  /* the 853x533 layout: icon buttons as compact as the old text ones */
+  .ib {
+    padding: 5px 8px !important;
+    gap: 7px !important;
+    font-size: 12.5px;
+  }
+  .ib img {
+    width: 20px;
+    height: 20px;
+  }
+  .ib .sh {
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+  }
+  .card.section {
+    gap: 6px;
+  }
+  .iconbtn {
+    width: 36px;
+    height: 36px;
+  }
+  .bigsl {
+    --bh: 36px;
+  }
+  [data-page='lights'] .duo input[type='range'] {
+    height: 24px;
+  }
+  .bshape {
+    width: 36px;
+    height: 36px;
+  }
+  .bpct {
+    font-size: 20px;
+  }
+  .bulb .top2 {
+    gap: 10px;
+  }
+}
+
+/* Performance: the tablet's GPU managed only ~10 fps while a slider was dragged, because every frame redrew
+   blurred shadows and full-screen gradients. So every slider gets its own layer, big surfaces have no blurred
+   shadows, the ambient glow is a fixed layer drawn once, and backgrounds are never animated. */
+input[type='range'] {
+  will-change: transform;
+}
+body {
+  background: transparent;
+  transition: none;
+} /* html paints --bg; the glow layer sits between */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  will-change: transform;
+  background:
+    radial-gradient(60% 70% at 100% 0%, rgba(var(--amb), 0.1), transparent 70%),
+    radial-gradient(50% 60% at 0% 100%, rgba(124, 156, 255, 0.06), transparent 70%);
+}
+.card {
+  background: var(--card);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+.nav {
+  box-shadow: none;
+}
+.bulb,
+.bshape,
+.np {
+  transition: none;
+}
+.bulb.lit .bshape {
+  box-shadow: none;
+}
+.bulb.lit .bshape::after {
+  content: none;
+}
+.np .art {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+.swatches button {
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.15);
+}
+input[type='range']::-webkit-slider-thumb {
+  box-shadow: none;
+}
+.bigsl input::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.18);
+}
+.toast,
+.ib img {
+  box-shadow: none;
+  filter: none;
+}
+.seg button.sel {
+  box-shadow: inset 0 0 0 1.5px rgba(124, 156, 255, 0.45);
+}

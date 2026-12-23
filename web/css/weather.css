@@ -1,0 +1,501 @@
+/* weather page: the current sky with glass cards on it (plain see-through colour, no blur: the tablet is weak) */
+.page[data-page='weather'] {
+  position: relative;
+  overflow: hidden;
+  grid-template-columns: minmax(0, 0.66fr) minmax(0, 1fr);
+  --wc: rgba(10, 16, 34, 0.5);
+}
+.page[data-page='weather'] .card {
+  background: var(--wc);
+  border: 0;
+  border-radius: 20px;
+  color: #fff;
+}
+.wx-l,
+.wx-r {
+  position: relative;
+  z-index: 1;
+  min-height: 0;
+  min-width: 0;
+  display: grid;
+  gap: var(--gap);
+}
+.wx-l {
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+.wx-r {
+  grid-template: repeat(3, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr));
+}
+.wh {
+  text-align: center;
+  color: #fff;
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.28);
+  display: grid;
+  justify-items: center;
+  padding: 0.4vh 0 0.8vh;
+}
+.wh-c {
+  font-size: clamp(18px, 3.4vh, 28px);
+  font-weight: 500;
+  max-width: 100%;
+}
+.wh-t {
+  font-size: clamp(56px, 12.6vh, 104px);
+  font-weight: 200;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  padding-left: 0.32em;
+}
+.wh-t sup {
+  font-size: 0.62em;
+  vertical-align: top;
+  line-height: 1.1;
+  font-weight: 200;
+}
+.wh-d {
+  font-size: clamp(14px, 2.5vh, 20px);
+  font-weight: 600;
+  opacity: 0.92;
+}
+.wh-h {
+  font-size: clamp(14px, 2.5vh, 20px);
+  font-weight: 600;
+}
+.wh-y {
+  font-size: clamp(12px, 1.9vh, 15px);
+  opacity: 0.82;
+}
+.wl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: clamp(10px, 1.55vh, 12.5px);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.66);
+  white-space: nowrap;
+}
+.wl svg {
+  width: 1.25em;
+  height: 1.25em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+.wl .r {
+  margin-left: auto;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.w-hours {
+  padding: clamp(8px, 1.5vh, 13px) 0 clamp(6px, 1.1vh, 10px);
+}
+.w-hours p {
+  margin: 0 16px;
+  padding-bottom: clamp(5px, 1vh, 9px);
+  font-size: clamp(12.5px, 1.95vh, 16px);
+  line-height: 1.3;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+.w-strip {
+  display: flex;
+  overflow-x: auto;
+  touch-action: pan-x;
+  padding: clamp(5px, 1vh, 9px) 8px 0;
+  scrollbar-width: none;
+}
+.w-strip::-webkit-scrollbar {
+  display: none;
+}
+.w-strip div {
+  flex: 0 0 clamp(46px, 4.3vw, 56px);
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  font-size: clamp(12px, 1.85vh, 15px);
+  font-weight: 600;
+}
+.w-strip i {
+  font-style: normal;
+  font-size: clamp(21px, 3.7vh, 30px);
+  line-height: 1.1;
+}
+.w-strip small {
+  font-size: 0.82em;
+  color: #8fd0ff;
+  min-height: 1.2em;
+  font-weight: 700;
+}
+.w-days {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: clamp(8px, 1.4vh, 12px) 16px clamp(2px, 0.6vh, 6px);
+}
+#wpDays {
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
+  min-height: 0;
+  margin-top: 0.6vh;
+}
+.wd {
+  display: grid;
+  grid-template-columns: 3.6em 3.1em 2.2em minmax(0, 1fr) 2.2em;
+  gap: 8px;
+  align-items: center;
+  font-size: clamp(13px, 2.15vh, 17px);
+  font-weight: 600;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  cursor: pointer;
+  touch-action: manipulation;
+  min-height: 0;
+}
+.wd .ic {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 1.45em;
+  line-height: 1;
+}
+.wd .ic small {
+  font-size: 0.5em;
+  color: #8fd0ff;
+  font-weight: 700;
+}
+.wd .lo {
+  color: rgba(255, 255, 255, 0.62);
+  text-align: right;
+}
+.wd .hi {
+  text-align: right;
+}
+.wd .rng {
+  height: 5px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.28);
+  position: relative;
+}
+.wd .rng i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 4px;
+}
+.wd .rng u {
+  position: absolute;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.35);
+}
+.wd:active,
+.wt[data-wx]:active {
+  opacity: 0.7;
+}
+.wt {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(8px, 1.6vh, 14px);
+  min-height: 0;
+  overflow: hidden;
+}
+.wt[data-wx] {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.wt-v {
+  font-size: clamp(22px, 4.7vh, 38px);
+  font-weight: 400;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.wt-v small {
+  font-size: 0.5em;
+  font-weight: 600;
+  margin-left: 0.15em;
+}
+.wt-w {
+  font-size: clamp(13px, 2.2vh, 18px);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.wt-f {
+  margin-top: auto;
+  font-size: clamp(11.5px, 1.75vh, 14px);
+  line-height: 1.28;
+  color: rgba(255, 255, 255, 0.88);
+}
+.w-sc {
+  height: 5px;
+  border-radius: 4px;
+  position: relative;
+  margin: clamp(6px, 1.4vh, 12px) 0;
+  flex: none;
+}
+.w-sc i {
+  position: absolute;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.35);
+}
+.wt svg.w-arc {
+  width: 100%;
+  flex: 1 1 0;
+  min-height: 0;
+  display: block;
+}
+.w-comp {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  display: block;
+  margin-top: 2px;
+}
+#wtMoon canvas {
+  display: block;
+  margin: auto;
+}
+.page[data-page='weather'] .wx-radar {
+  grid-column: span 3;
+  padding: clamp(8px, 1.6vh, 14px);
+  gap: 8px;
+}
+.wx-radar {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 10px;
+}
+
+/* weather details sheet */
+.sheet.wxs {
+  width: min(1060px, 95vw);
+  height: min(690px, 94vh);
+  max-height: 94vh;
+  background: #1a2130;
+  border-color: #2b3448;
+  border-radius: 28px;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+  gap: clamp(8px, 1.5vh, 13px);
+  align-content: stretch;
+}
+.ws-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+}
+.ws-days button {
+  background: none;
+  border: 0;
+  padding: 0;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  color: #a9b2c6;
+  font-size: 13px;
+  font-weight: 600;
+}
+.ws-days b {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 19px;
+  font-weight: 500;
+  color: #fff;
+}
+.ws-days .on b {
+  background: #fff;
+  color: #141a26;
+  font-weight: 700;
+}
+.ws-read {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  min-height: 0;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.ws-read b {
+  font-size: clamp(26px, 5vh, 40px);
+  font-weight: 400;
+  line-height: 1.1;
+}
+.ws-read span {
+  font-size: clamp(13px, 2.1vh, 17px);
+  color: #b3bccf;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ws-plot {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+}
+.ws-ic {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  text-align: center;
+  font-size: clamp(16px, 3.1vh, 25px);
+  line-height: 1.15;
+  padding-right: 48px;
+  min-height: 1.2em;
+}
+.ws-ic span {
+  display: grid;
+  place-items: center;
+}
+#wsCv {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: block;
+  touch-action: none;
+}
+.ws-sum {
+  font-size: clamp(13px, 2.1vh, 17px);
+  line-height: 1.4;
+  color: #dfe4ef;
+  border-top: 1px solid #2b3448;
+  padding-top: clamp(7px, 1.3vh, 12px);
+}
+.ws-tabs {
+  grid-template-columns: repeat(6, 1fr);
+}
+.ws-tabs button {
+  padding: 12px 4px;
+  font-size: clamp(12px, 1.9vh, 15px);
+}
+@media (max-height: 600px) {
+  .page[data-page='weather'] {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  }
+  .wx-l,
+  .wx-r {
+    overflow-y: auto;
+    touch-action: pan-y;
+  }
+  .wx-l {
+    grid-template-rows: auto auto auto;
+  }
+  .wx-r {
+    grid-template: none / repeat(3, minmax(0, 1fr));
+    grid-auto-rows: 148px;
+  }
+  #wpDays {
+    grid-auto-rows: 34px;
+  }
+  .page[data-page='weather'] .wx-radar {
+    grid-column: 1 / -1;
+    height: 260px;
+  }
+}
+.rd-map {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #0d1117;
+  min-height: 0;
+  contain: strict;
+}
+.rd-layer {
+  position: absolute;
+  inset: 0;
+}
+.rd-layer img {
+  position: absolute;
+  width: 256px;
+  height: 256px;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+#rdFrames > div {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  opacity: 0.85;
+}
+#rdFrames > div.on {
+  visibility: visible;
+}
+.rd-pin {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(124, 156, 255, 0.55);
+}
+.rd-ctl {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  display: grid;
+  gap: 6px;
+}
+.rd-ctl button {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font-size: 20px;
+  font-weight: 600;
+  background: rgba(19, 22, 29, 0.85);
+}
+.rd-ctl svg {
+  width: 18px;
+  height: 18px;
+}
+.rd-bar {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 26px;
+  height: 4px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.12);
+}
+.rd-bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 3px;
+  background: #7c9cff;
+}
+.rd-credit {
+  position: absolute;
+  left: 12px;
+  bottom: 6px;
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.45);
+}
+.rd-msg {
+  position: absolute;
+  inset: 0;
+  display: none;
+  place-items: center;
+  color: var(--muted);
+  text-align: center;
+  padding: 20px;
+}
+.rd-msg.on {
+  display: grid;
+}

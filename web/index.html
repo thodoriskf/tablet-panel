@@ -1,0 +1,1523 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      id="vpMeta"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"
+    />
+    <script>
+      (function fit() {
+        var w = Math.max(screen.width, screen.height);          // landscape width of the device
+        if (Math.min(screen.width, screen.height) < 500 && 'ontouchstart' in window && !window.PanelApp) {
+          document.documentElement.classList.add('phone');
+          document.getElementById('vpMeta').setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');
+          return;
+        }
+        if (w < 1280 && 'ontouchstart' in window) {
+          document.getElementById('vpMeta').setAttribute('content', 'width=1280, user-scalable=no');
+        }
+      })();
+    </script>
+    <script>
+      // boot guard: if the panel's script never starts (a half-loaded page, a script error), reload once the server
+      // answers again; at most 3 times in 10 minutes, so a real bug can't loop forever.
+      setTimeout(function () {
+        if (window.__panelUp) return;
+        var n = JSON.parse(sessionStorage.getItem('bootRetry') || '[]').filter(function (t) { return Date.now() - t < 600000; });
+        if (n.length >= 3) return;
+        n.push(Date.now()); sessionStorage.setItem('bootRetry', JSON.stringify(n));
+        (function tryReload() {
+          fetch('/', { cache: 'no-store' }).then(function (r) { if (r.ok) location.reload(); else setTimeout(tryReload, 5000); })
+            .catch(function () { setTimeout(tryReload, 5000); });
+        })();
+      }, 15000);
+    </script>
+    <meta name="theme-color" content="#0e1014" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <title>Desk Panel</title>
+    <link rel="manifest" href="/manifest.json" />
+    <script>
+      if (document.documentElement.classList.contains('phone')) document.querySelector('link[rel=manifest]').remove();
+    </script>
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Panel" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <link rel="icon" href="/icon-192.png" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/standby.css" />
+    <link rel="stylesheet" href="css/theme.css" />
+    <link rel="stylesheet" href="css/weather.css" />
+    <link rel="stylesheet" href="css/sheets.css" />
+    <link rel="stylesheet" href="css/widgets.css" />
+    <link rel="stylesheet" href="css/spotify.css" />
+    <link rel="stylesheet" href="css/dashboard.css" />
+    <link rel="stylesheet" href="css/phone.css" />
+  </head>
+  <body>
+    <svg width="0" height="0" style="position:absolute">
+      <symbol id="i-prev" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M6 5h2v14H6zM20 5v14L9 12z" />
+      </symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.5v15l12-7.5z" /></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M6 5h4v14H6zM14 5h4v14h-4z" />
+      </symbol>
+      <symbol id="i-next" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M16 5h2v14h-2zM4 5v14l11-7z" />
+      </symbol>
+      <symbol id="i-note" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="1.6" d="M9 18V5l11-2v13" />
+        <circle cx="6" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="1.6" />
+        <circle cx="17" cy="16" r="3" fill="none" stroke="currentColor" stroke-width="1.6" />
+      </symbol>
+      <symbol id="i-spk" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M4 9v6h4l5 4V5L8 9z" />
+        <path
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"
+        />
+      </symbol>
+      <symbol id="i-cam" viewBox="0 0 24 24">
+        <path
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linejoin="round"
+          d="M3 8h4l2-3h6l2 3h4v11H3z"
+        />
+        <circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2" />
+      </symbol>
+    </svg>
+
+    <div class="viewport" id="viewport">
+      <div class="pages" id="pages">
+        <!-- Dashboard page -->
+        <section class="page" data-page="dash">
+          <div class="col dashL" id="dashL">
+            <div class="head">
+              <div>
+                <div class="clock" id="clock">--:--</div>
+                <div class="date" id="date"></div>
+              </div>
+              <div class="headmid">
+                <div class="wx">
+                  <span class="ic" id="wxIc"></span><span id="wxT"></span
+                  ><span class="sub" id="wxName"></span>
+                </div>
+                <div class="nextev ellip" id="nextEv"></div>
+              </div>
+              <div class="head-r">
+                <div>
+                  <div><span class="dot" id="dot"></span><span id="conn">connecting</span></div>
+                  <div id="uptime"></div>
+                  <div id="battery"></div>
+                </div>
+                <button class="iconbtn bell" id="bell" title="Notifications">
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+                  </svg>
+                  <span class="badge" id="bellN" style="display:none"></span>
+                </button>
+                <button class="iconbtn" id="clockBtn" title="Desk clock">
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  >
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 7v5l3 2" />
+                  </svg>
+                </button>
+                <button class="iconbtn ph-only" id="phRem" aria-label="Remote for the PC">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M5 3l14 7-6 2.2L10.500 18.500z" />
+                    <path d="M14 13.500l5 5" />
+                  </svg>
+                </button>
+                <button class="iconbtn ph-only" id="phSet" aria-label="Settings">
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  >
+                    <path d="M4 7h9M19 7h1M4 17h1M11 17h9" />
+                    <circle cx="16" cy="7" r="2.6" />
+                    <circle cx="8" cy="17" r="2.6" />
+                  </svg>
+                </button>
+                <button class="iconbtn" id="fs" title="Fullscreen">
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  >
+                    <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- small stat tiles: tap or hold for details -->
+            <div class="stats stats4">
+              <div class="card tile" data-more="cpu" role="button" style="--c:var(--c-cpu)">
+                <div class="label">CPU</div>
+                <div class="big"><span id="cpuLoad">–</span><small>%</small></div>
+                <div class="kv"><span id="cpuTempD"></span><span id="cpuClock"></span></div>
+                <canvas class="spark" id="cpuSpark"></canvas>
+              </div>
+              <div class="card tile" data-more="gpu" role="button" style="--c:var(--c-gpu)">
+                <div class="label">GPU</div>
+                <div class="big"><span id="gpuTemp">–</span><small>°C</small></div>
+                <div class="kv"><span id="gpuLoad">–%</span><span id="gpuPow"></span></div>
+                <canvas class="spark" id="gpuSpark"></canvas>
+              </div>
+              <div class="card tile" data-more="ram" role="button" style="--c:var(--c-mem)">
+                <div class="label">Memory</div>
+                <div class="big"><span id="ramUsed">–</span><small>GB</small></div>
+                <div class="kv"><span id="ramTotal"></span></div>
+                <div class="bar"><i id="ramBar"></i></div>
+              </div>
+              <div class="card tile" data-more="net" role="button" style="--c:var(--c-net)">
+                <div class="label">Network</div>
+                <div class="big net">
+                  <span><i style="color:var(--ok)">↓</i><span id="netDown">–</span></span
+                  ><span><i style="color:var(--accent)">↑</i><span id="netUp">–</span></span>
+                </div>
+                <div class="kv"><span id="diskFree"></span></div>
+                <canvas class="spark" id="netSpark"></canvas>
+              </div>
+            </div>
+
+            <!-- lights + player: see .zone in the CSS -->
+            <div class="zone">
+              <div class="rev rev-l">
+                <div class="card lcard">
+                  <div class="label">
+                    Lights <span class="r">Drag to dim · hold for color</span
+                    ><button class="ph-only" id="phAll" data-action="light.power" data-ip="all" data-on="">
+                      All off
+                    </button>
+                  </div>
+                  <div class="pills" id="pills"></div>
+                  <div class="gal" id="dashGal"></div>
+                </div>
+              </div>
+              <div class="rev rev-p">
+                <div class="card dnp" id="dnp">
+                  <div class="dn-art" data-goto="media">
+                    <img class="artimg" alt="" style="display:none" />
+                    <div class="artph">
+                      <svg><use href="#i-note" /></svg>
+                    </div>
+                  </div>
+                  <div class="dn-slim">
+                    <div class="dn-t" data-goto="media">
+                      <b class="npTitle">Nothing playing</b><span class="npWho"></span>
+                    </div>
+                    <div class="dn-c ctrl3">
+                      <button data-action="media.prev" aria-label="Previous">
+                        <svg><use href="#i-prev" /></svg>
+                      </button>
+                      <button data-action="media.playpause" aria-label="Play/Pause">
+                        <svg><use class="ppIcon" href="#i-play" /></svg>
+                      </button>
+                      <button data-action="media.next" aria-label="Next">
+                        <svg><use href="#i-next" /></svg>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="dn-big">
+                    <div class="dn-t" data-goto="media">
+                      <b class="npTitle"></b><span class="npWho"></span>
+                    </div>
+                    <div class="dn-ly" id="dnLy" data-goto="media">
+                      <p id="dnL1"></p>
+                      <p id="dnL2"></p>
+                    </div>
+                    <div class="dn-bar" id="dnSeek">
+                      <span><i id="dnBar"></i></span>
+                    </div>
+                    <div class="dn-c ctrl3">
+                      <button data-action="media.prev" aria-label="Previous">
+                        <svg><use href="#i-prev" /></svg>
+                      </button>
+                      <button data-action="media.playpause" aria-label="Play/Pause">
+                        <svg><use class="ppIcon" href="#i-play" /></svg>
+                      </button>
+                      <button data-action="media.next" aria-label="Next">
+                        <svg><use href="#i-next" /></svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card stack" id="stack">
+              <div class="label">
+                <span id="stkTitle">Top apps by memory</span><span class="stk-dots" id="stkDots"></span>
+              </div>
+              <div class="stk-body" id="stkBody">
+                <div class="stk-sl on" data-sl="apps"><div class="top" id="top"></div></div>
+                <div class="stk-sl" data-sl="hours"><div class="stk-hours" id="stkHours"></div></div>
+                <div class="stk-sl" data-sl="notes"><div class="stk-list" id="stkNotes"></div></div>
+                <div class="stk-sl" data-sl="alerts"><div class="stk-list" id="stkAlerts"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col dashR">
+            <div class="card snd">
+              <button class="mic" data-action="mic.mute">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect x="9" y="3" width="6" height="11" rx="3" />
+                  <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+                  <path class="micSlash" d="M3 3l18 18" style="display:none" />
+                </svg>
+                <span class="micText">Mic</span>
+              </button>
+              <div class="sndr">
+                <div class="pill" id="volPill">
+                  <i class="pf"></i>
+                  <button class="pi muteBtn" data-action="volume.mute" aria-label="Mute">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor" />
+                      <path class="volWaves" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" />
+                      <path class="volX" d="M17 9l5 6M22 9l-5 6" style="display:none" />
+                    </svg>
+                  </button>
+                  <span class="pn"><b>Volume</b><small>Drag · hold for the mixer</small></span>
+                  <span class="pp volPct">–</span>
+                  <input type="range" class="vol" min="0" max="100" value="50" />
+                </div>
+                <button class="sndout" id="sndOut">
+                  <svg><use href="#i-spk" /></svg><span class="ellip" id="sndName">Sound output</span
+                  ><small>Outputs · mixer ›</small>
+                </button>
+              </div>
+            </div>
+
+            <div class="card section">
+              <div class="label">Launch</div>
+              <div class="grid3 appGrid"></div>
+            </div>
+
+            <div class="card section">
+              <div class="label">Shortcuts <button class="r linkbtn" id="editBtns">Edit</button></div>
+              <div class="grid3" id="buttons"></div>
+            </div>
+
+            <div class="card section">
+              <div class="label">System<span class="r ph-only" id="phPc"></span></div>
+              <div class="grid3 grid4 inline">
+                <button class="btn" data-action="lock">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="5" y="11" width="14" height="10" rx="2" />
+                    <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                  </svg>
+                  Lock
+                </button>
+                <button class="btn" data-action="screenshot">
+                  <svg><use href="#i-cam" /></svg>Screenshot
+                </button>
+                <button class="btn hold" id="sleep">
+                  <span class="fill"></span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />
+                  </svg>
+                  <span id="sleepText">Hold: sleep</span>
+                </button>
+                <button class="btn" id="powerBtn">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  >
+                    <path d="M12 3v8M6.3 6.3a8 8 0 1 0 11.4 0" />
+                  </svg>
+                  <span id="powerText">Power</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Media page -->
+        <section class="page" data-page="media" style="grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)">
+          <div class="card np">
+            <div class="artwrap">
+              <img class="art artimg" alt="" style="display:none" />
+              <div class="art artph">
+                <svg><use href="#i-note" /></svg>
+              </div>
+              <div class="lyr" id="lyr"><div class="lyr-in" id="lyrIn"></div></div>
+            </div>
+            <button class="lyrBtn" id="lyrBtn">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              >
+                <path d="M4 6h16M4 11h10M4 16h7" />
+                <circle cx="17.5" cy="17" r="2.5" />
+                <path d="M20 17V9" /></svg
+              >Lyrics
+            </button>
+            <div>
+              <h2 class="npTitle ellip">Nothing playing</h2>
+              <div class="who npWho ellip"></div>
+            </div>
+            <div class="prog">
+              <span id="npPos">0:00</span>
+              <div class="bar"><i id="npBar"></i></div>
+              <span id="npDur">0:00</span>
+            </div>
+            <div class="grid3 ctrl3">
+              <button data-action="media.prev" aria-label="Previous">
+                <svg><use href="#i-prev" /></svg>
+              </button>
+              <button data-action="media.playpause" aria-label="Play/Pause">
+                <svg><use class="ppIcon" href="#i-play" /></svg>
+              </button>
+              <button data-action="media.next" aria-label="Next">
+                <svg><use href="#i-next" /></svg>
+              </button>
+            </div>
+            <div class="slider">
+              <button class="muteBtn" data-action="volume.mute" aria-label="Mute">
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor" />
+                  <path class="volWaves" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" />
+                  <path class="volX" d="M17 9l5 6M22 9l-5 6" style="display:none" />
+                </svg>
+              </button>
+              <input type="range" class="vol" min="0" max="100" value="50" />
+              <span class="pct volPct">–</span>
+            </div>
+          </div>
+
+          <!-- music library (Spotify) always open; sound output / monitor / mixer live in its "Sound" tab -->
+          <div class="card sp-pane" id="spSheet">
+            <div class="sp-head">
+              <button class="sh-x" id="spBack" aria-label="Back">‹</button>
+              <div class="sp-search">
+                <input
+                  id="spQ"
+                  type="search"
+                  placeholder="Search songs, albums, artists, playlists"
+                  autocomplete="off"
+                  enterkeyhint="search"
+                />
+              </div>
+            </div>
+            <div class="seg sp-tabs" id="spTabs">
+              <button data-v="home" class="sel">Home</button><button data-v="playlists">Playlists</button>
+              <button data-v="albums">Albums</button><button data-v="liked">Liked</button
+              ><button data-v="queue">Up next</button>
+              <button data-v="sound" class="sp-tab-sound">
+                <svg viewBox="0 0 24 24"><use href="#i-spk" /></svg>Sound
+              </button>
+            </div>
+            <div class="sp-body" id="spBody"></div>
+            <div class="sp-sound" id="spSound">
+              <div class="section">
+                <div class="label">Sound output</div>
+                <div class="outs" id="outs"></div>
+              </div>
+              <div class="section">
+                <div class="label">Monitor <span class="r" id="brNote"></span></div>
+                <div class="slider">
+                  <button id="nl" aria-label="Night light" title="Night light">
+                    <svg
+                      width="24"
+                      height="24"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />
+                    </svg>
+                  </button>
+                  <input type="range" id="bright" min="0" max="100" value="50" style="--fill:#ffcf6e" />
+                  <span class="pct" id="brPct">–</span>
+                </div>
+              </div>
+              <div class="section">
+                <div class="label">
+                  Volume mixer
+                  <button class="micall" id="micAll">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                    >
+                      <rect x="9" y="3" width="6" height="11" rx="3" />
+                      <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+                      <path d="M3 3l18 18" /></svg
+                    ><span id="micAllT">All mics off</span>
+                  </button>
+                </div>
+                <div class="mixer" id="mixer"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Gaming page -->
+        <section class="page" data-page="game">
+          <div class="col" style="grid-template-rows: 1fr auto">
+            <div class="card fps" style="--c:var(--c-gpu)">
+              <div class="label">FPS <span class="r" id="fpsApp"></span></div>
+              <div class="fpsnum"><span id="fpsNum">–</span><small>FPS</small></div>
+              <div class="fpsidle" id="fpsIdle">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                >
+                  <rect x="2" y="7" width="20" height="11" rx="5" />
+                  <path d="M7 10v5M4.5 12.5h5" />
+                  <circle cx="16" cy="11.5" r="1" fill="currentColor" />
+                  <circle cx="18.5" cy="14" r="1" fill="currentColor" /></svg
+                ><b id="fpsIdleT">No game running</b
+                ><span id="fpsIdleSub">FPS shows up here as soon as a game is on screen</span>
+              </div>
+              <canvas class="spark" id="fpsSpark"></canvas>
+              <div class="row" id="fpsRow">
+                <span class="kv">Frame time <b id="fpsFt">–</b></span
+                ><span class="kv">1% low <b id="fpsLow">–</b></span
+                ><span class="kv">GPU <b id="gGpuLoad">–</b></span
+                ><span class="kv">CPU <b id="gCpuLoad">–</b></span>
+              </div>
+              <div class="note" id="fpsNote" style="display:none"></div>
+            </div>
+            <div class="card">
+              <div class="label">Temperatures &amp; fans</div>
+              <div class="temps" id="temps">
+                <div>
+                  <div class="sub">CPU package</div>
+                  <div class="v"><span id="tCpu">–</span><small>°C</small></div>
+                  <div class="sub" id="tCpuPow"></div>
+                </div>
+                <div>
+                  <div class="sub">GPU</div>
+                  <div class="v"><span id="tGpu">–</span><small>°C</small></div>
+                  <div class="sub" id="tGpuPow"></div>
+                </div>
+              </div>
+              <div class="row" id="fans" style="margin-top:10px"></div>
+            </div>
+          </div>
+
+          <div class="col" style="grid-template-rows: auto auto auto 1fr">
+            <div class="card section">
+              <div class="label">Power mode</div>
+              <div class="seg" id="plans"></div>
+            </div>
+            <div class="card section">
+              <div class="label">Modes</div>
+              <div class="grid3">
+                <button
+                  class="btn gm"
+                  data-action="gamemode"
+                  title="Closes Chrome &amp; VS Code, opens Steam"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  >
+                    <rect x="2" y="7" width="20" height="11" rx="5" />
+                    <path d="M7 10v5M4.5 12.5h5" />
+                    <circle cx="16" cy="11.5" r="1" fill="currentColor" />
+                    <circle cx="18.5" cy="14" r="1" fill="currentColor" />
+                  </svg>
+                  Game mode
+                </button>
+                <button class="btn" data-action="display.extend">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="1.5" y="5" width="9" height="7" rx="1" />
+                    <rect x="13.5" y="5" width="9" height="7" rx="1" />
+                    <path d="M6 15v3M18 15v3M3 19h6M15 19h6" />
+                  </svg>
+                  Extend
+                </button>
+                <button class="btn" data-action="display.external">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="4" width="18" height="12" rx="1.5" />
+                    <path d="M12 16v4M8 20h8" />
+                  </svg>
+                  Monitor only
+                </button>
+              </div>
+            </div>
+            <div class="card section">
+              <div class="label">Launch</div>
+              <div class="grid3 appGrid"></div>
+            </div>
+            <div class="card section">
+              <div class="label">Quick</div>
+              <div class="grid3">
+                <button class="btn mic" data-action="mic.mute" style="width:auto;border-radius:14px">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <rect x="9" y="3" width="6" height="11" rx="3" />
+                    <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+                    <path class="micSlash" d="M3 3l18 18" style="display:none" />
+                  </svg>
+                  <span class="micText">Mic</span>
+                </button>
+                <button class="btn" data-action="screenshot">
+                  <svg><use href="#i-cam" /></svg>Screenshot
+                </button>
+                <button class="btn" data-action="media.playpause">
+                  <svg><use class="ppIcon" href="#i-play" /></svg>Play / pause
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+        <!-- Lights page -->
+        <section class="page" data-page="lights">
+          <div class="col" style="grid-template-rows: 1fr auto">
+            <div class="bulbs" id="bulbs"></div>
+            <div class="card section">
+              <div class="label">Scenes</div>
+              <div class="scenes">
+                <button data-action="light.scene" data-scene="bright">
+                  <span>☀️</span>
+                  <div>Bright<small>100% · cool</small></div>
+                </button>
+                <button data-action="light.scene" data-scene="relax">
+                  <span>🛋️</span>
+                  <div>Relax<small>60% · warm</small></div>
+                </button>
+                <button data-action="light.scene" data-scene="movie">
+                  <span>🎬</span>
+                  <div>Movie<small>15% · warmer</small></div>
+                </button>
+                <button data-action="light.scene" data-scene="night">
+                  <span>🌙</span>
+                  <div>Night<small>1% · candle</small></div>
+                </button>
+              </div>
+              <div class="gal" id="gal"></div>
+            </div>
+          </div>
+          <div class="col" style="grid-template-rows: auto auto 1fr">
+            <div class="card section">
+              <div class="label">Light sync</div>
+              <div class="seg seg3 sync">
+                <button data-sync="off">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  >
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M5.6 5.6l12.8 12.8" /></svg
+                  >Off
+                </button>
+                <button data-sync="screen">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linejoin="round"
+                  >
+                    <rect x="3" y="4" width="18" height="12" rx="2" />
+                    <path d="M8 20h8M12 16v4" /></svg
+                  >Screen
+                </button>
+                <button data-sync="music">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  >
+                    <path d="M9 18V5l11-2v13" />
+                    <circle cx="6" cy="18" r="3" />
+                    <circle cx="17" cy="16" r="3" /></svg
+                  >Music
+                </button>
+              </div>
+              <div class="seg seg4 sm" id="intensity">
+                <button data-mode="subtle">Subtle</button>
+                <button data-mode="moderate">Moderate</button>
+                <button data-mode="high">High</button>
+                <button data-mode="intense">Intense</button>
+              </div>
+              <div class="lrow">
+                <span class="k">Max</span
+                ><input type="range" id="syncMax" min="5" max="100" value="60" style="--fill:#b48cff" /><span
+                  class="pct"
+                  id="syncMaxPct"
+                  >–</span
+                >
+              </div>
+              <div class="autosub" id="syncNote" style="display:none"></div>
+              <div class="auto">
+                <div>
+                  <b>Auto warmth</b
+                  ><span class="sub" id="warmNote">Warmer after sunset, like Night light</span>
+                </div>
+                <button class="sw" id="swWarm" aria-label="Auto warmth"></button>
+              </div>
+            </div>
+            <div class="card section">
+              <div class="label">All lights</div>
+              <div class="grid2">
+                <button class="btn allon" data-action="light.power" data-ip="all" data-on="1">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path
+                      d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"
+                    /></svg
+                  >All on
+                </button>
+                <button class="btn alloff" data-action="light.power" data-ip="all" data-on="">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  >
+                    <path d="M12 3v8M6.3 6.3a8 8 0 1 0 11.4 0" /></svg
+                  >All off
+                </button>
+              </div>
+              <div class="lrow">
+                <span class="k">Brightness</span
+                ><input
+                  type="range"
+                  id="allBright"
+                  min="1"
+                  max="100"
+                  value="50"
+                  style="--fill:#ffcf6e"
+                /><span class="pct" id="allBrightPct">–</span>
+              </div>
+              <div class="swatches all" id="allColors"></div>
+            </div>
+            <div class="card section">
+              <div class="label">Sleep &amp; wake</div>
+              <div class="sleeprow">
+                <span class="k" style="color:var(--muted)" id="sleepNote">Fade off</span>
+                <button class="btn" data-sleep="15">15 min</button>
+                <button class="btn" data-sleep="30">30 min</button>
+                <button class="btn" data-sleep="60">1 h</button>
+                <button class="btn" data-sleep="0" id="sleepCancel" style="display:none">Cancel</button>
+              </div>
+              <div class="auto">
+                <div>
+                  <b>Wake-up light</b
+                  ><span class="sub" id="wakeNote">A 30-minute sunrise before your alarm</span>
+                </div>
+                <input type="time" class="waketime" id="wakeTime" value="07:30" />
+                <button class="sw" id="swWake" aria-label="Wake-up light"></button>
+              </div>
+            </div>
+          </div>
+        </section>
+        <!-- Weather page -->
+        <section class="page" data-page="weather">
+          <div class="sky" id="wpSky"></div>
+          <div class="wx-l">
+            <div class="wh">
+              <div class="wh-c ellip" id="wpPlace"></div>
+              <div class="wh-t"><span id="wpT">–</span><sup>°</sup></div>
+              <div class="wh-d" id="wpDesc">–</div>
+              <div class="wh-h" id="wpHl"></div>
+              <div class="wh-y" id="wpYest"></div>
+            </div>
+            <div class="card w-hours">
+              <p id="wpSay"></p>
+              <div class="w-strip" id="wpStrip"></div>
+            </div>
+            <div class="card w-days">
+              <div class="wl">
+                <svg viewBox="0 0 24 24">
+                  <path
+                    d="M4 9h16M8 3v4M16 3v4M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"
+                  /></svg
+                >7-day forecast
+              </div>
+              <div id="wpDays"></div>
+            </div>
+          </div>
+          <div class="wx-r">
+            <div class="card wt" data-wx="air" id="wtAir"></div>
+            <div class="card wt" data-wx="uv" id="wtUv"></div>
+            <div class="card wt" id="wtSun"></div>
+            <div class="card wt" id="wtMoon">
+              <div class="wl">
+                <svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" /></svg
+                >Moon
+              </div>
+              <canvas id="wpMoon"></canvas>
+              <div class="wt-f" id="wpMoonF"></div>
+            </div>
+            <div class="card wt" data-wx="wind" id="wtWind"></div>
+            <div class="card wt" data-wx="rain" id="wtRain"></div>
+            <div class="card wt" data-wx="temp" id="wtFeels"></div>
+            <div class="card wt" data-wx="hum" id="wtHum"></div>
+            <div class="card wt" id="wtPress"></div>
+            <div class="card wx-radar">
+              <div class="wl">
+                <svg viewBox="0 0 24 24"><path d="M12 12l6-6M12 21a9 9 0 1 1 9-9M12 16a4 4 0 1 1 4-4" /></svg
+                >Rain radar <span class="r" id="rdTime"></span>
+              </div>
+              <div class="rd-map" id="rdMap">
+                <div class="rd-layer" id="rdBase"></div>
+                <div class="rd-layer" id="rdFrames"></div>
+                <div class="rd-layer" id="rdLabels"></div>
+                <i class="rd-pin"></i>
+                <div class="rd-ctl">
+                  <button id="rdPlay" aria-label="Play / pause">
+                    <svg><use href="#i-pause" /></svg>
+                  </button>
+                  <button id="rdOut" aria-label="Zoom out">−</button>
+                  <button id="rdIn" aria-label="Zoom in">+</button>
+                </div>
+                <div class="rd-bar"><i id="rdProg"></i></div>
+                <div class="rd-credit">
+                  RainViewer · Esri, HERE, Garmin, © OpenStreetMap · Weather and air: Open-Meteo, CAMS
+                </div>
+                <div class="rd-msg" id="rdMsg"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav">
+      <button data-p="dash" data-to="0" class="on">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+          <rect x="3" y="3" width="7.5" height="9" rx="2" />
+          <rect x="13.5" y="3" width="7.5" height="5" rx="2" />
+          <rect x="13.5" y="11" width="7.5" height="10" rx="2" />
+          <rect x="3" y="15" width="7.5" height="6" rx="2" /></svg
+        >Dashboard
+      </button>
+      <button data-p="media" data-to="1">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M9 18V5l11-2v13" />
+          <circle cx="6" cy="18" r="3" />
+          <circle cx="17" cy="16" r="3" /></svg
+        >Media
+      </button>
+      <button data-p="game" data-to="2">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <rect x="2" y="7" width="20" height="11" rx="5" />
+          <path d="M7 10v5M4.5 12.5h5" />
+          <circle cx="16" cy="11.5" r="1" fill="currentColor" />
+          <circle cx="18.5" cy="14" r="1" fill="currentColor" /></svg
+        >Gaming
+      </button>
+      <button data-p="lights" data-to="3">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"
+          /></svg
+        >Lights
+      </button>
+      <button data-p="weather" data-to="4">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M7 18a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.4 1.5A3.75 3.75 0 0 1 17.5 18z" /></svg
+        >Weather
+      </button>
+      <button class="navgear" id="setBtn" aria-label="Settings">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="12" cy="12" r="3" />
+          <path
+            d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"
+          />
+        </svg>
+      </button>
+    </nav>
+
+    <!-- Standby screen (after a few idle minutes): four faces, swipe between them, tap to leave -->
+    <div class="desk" id="desk">
+      <div class="dk-bg" data-f="clock"><div class="sky" id="dkSky"></div></div>
+      <div class="dk-bg" data-f="photo">
+        <div class="dk-slide" id="dkS0"></div>
+        <div class="dk-slide" id="dkS1"></div>
+        <div class="dk-scrim"></div>
+      </div>
+      <div class="dk-bg bg-music" data-f="music"></div>
+      <div class="dk-bg bg-game" data-f="game"></div>
+      <canvas class="dk-viz" id="dkViz"></canvas>
+      <div class="dk-inner" id="dkInner">
+        <section class="fc fc-photo" data-f="photo">
+          <div class="fp-l">
+            <div class="dk-time dkT">--:--</div>
+            <div class="dk-date dkD"></div>
+            <div class="dk-say"></div>
+            <div class="dk-line"></div>
+          </div>
+          <div class="fp-r">
+            <div class="dk-wxs dkW"></div>
+            <div class="dk-cap" id="dkCap"></div>
+          </div>
+        </section>
+        <section class="fc fc-music" data-f="music">
+          <div class="fm-l">
+            <div class="fm-art">
+              <img class="artimg" alt="" style="display:none" />
+              <div class="artph">♪</div>
+            </div>
+            <b class="ellip" id="fmT"></b>
+            <span class="ellip" id="fmW"></span>
+            <div class="dk-bar"><i id="fmBar"></i></div>
+          </div>
+          <div class="fm-r">
+            <div class="fm-top">
+              <div class="dk-time dkT">--:--</div>
+              <div class="fm-sub">
+                <div class="dk-wxs dkW"></div>
+                <div class="dk-line"></div>
+              </div>
+            </div>
+            <div class="fm-ly" id="fmLy"><div class="fm-in" id="fmIn"></div></div>
+          </div>
+        </section>
+        <section class="fc fc-clock" data-f="clock">
+          <div class="dk-main">
+            <div class="dk-time dkT">--:--</div>
+            <div class="dk-date dkD"></div>
+            <div class="dk-say"></div>
+            <div class="dk-line"></div>
+            <div class="dk-np" id="dkNpCard">
+              <img class="dk-art artimg" alt="" style="display:none" />
+              <div class="dk-art dk-noart artph">♪</div>
+              <div class="dk-npt">
+                <b class="ellip" id="dkNpTitle"></b>
+                <span class="ellip" id="dkNpWho"></span>
+                <span class="dk-lyr" id="dkLyr"></span>
+                <div class="dk-bar"><i id="dkNpBar"></i></div>
+              </div>
+            </div>
+            <span id="dkNp" hidden></span>
+          </div>
+          <div class="dk-side">
+            <div>
+              <div class="dk-wxnow">
+                <span class="ic" id="wxIc2"></span><span class="t" id="wxT2">–</span>
+                <div><span id="wxDesc"></span><span class="dk-place" id="wxPlace"></span></div>
+              </div>
+              <div class="dk-hours" id="dkHours"></div>
+              <div class="dk-sun" id="dkSun"></div>
+              <div class="days" id="wxDays"></div>
+            </div>
+            <div id="dkCalWrap" style="display:none">
+              <div class="label">Up next</div>
+              <div id="cal"></div>
+            </div>
+          </div>
+        </section>
+        <section class="fc fc-game" data-f="game">
+          <div class="fg-top">
+            <b class="ellip" id="fgApp"></b><span id="fgFor"></span><span class="dkT fg-clock"></span>
+          </div>
+          <div class="fg-l">
+            <div class="fg-fps"><span id="fgFps">–</span><small>FPS</small></div>
+            <canvas id="fgSpark"></canvas>
+            <div class="fg-sub" id="fgSub"></div>
+          </div>
+          <div class="fg-r" id="fgTiles"></div>
+          <div class="fg-bot">
+            <div class="dk-line"></div>
+            <span class="ellip" id="fgNp"></span>
+          </div>
+        </section>
+      </div>
+      <div class="dk-dots" id="dkDots"></div>
+    </div>
+
+    <!-- weather details: one graph, any day, any measure -->
+    <div class="modal" id="wxModal">
+      <div class="sheet wxs">
+        <div class="sh-head">
+          <b id="wsTitle">Temperature</b><button class="sh-x" data-close aria-label="Close">✕</button>
+        </div>
+        <div class="ws-days" id="wsDays"></div>
+        <div class="ws-read"><b id="wsVal"></b><span id="wsSub"></span></div>
+        <div class="ws-plot">
+          <div class="ws-ic" id="wsIc"></div>
+          <canvas id="wsCv"></canvas>
+        </div>
+        <div class="ws-sum" id="wsSum"></div>
+        <div class="seg ws-tabs" id="wsTabs">
+          <button data-m="temp">Temperature</button><button data-m="rain">Rain</button
+          ><button data-m="wind">Wind</button><button data-m="uv">UV</button
+          ><button data-m="hum">Humidity</button><button data-m="air">Air</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="notesModal"><div class="notes-box" id="notesBox"></div></div>
+    <div class="modal" id="btnModal">
+      <div class="notes-box be-box">
+        <div class="be-head">
+          <b>Shortcut buttons</b
+          ><span class="sub">Key combos like <code>ctrl+shift+m</code>, or a web link / folder to open</span>
+        </div>
+        <div id="beList"></div>
+        <div class="be-foot">
+          <button class="btn" id="beAdd">+ Add button</button>
+          <span style="flex:1"></span>
+          <button class="btn" id="beCancel">Cancel</button>
+          <button class="btn be-save" id="beSave">Save</button>
+        </div>
+      </div>
+    </div>
+    <!-- PC power: sleep / restart / shut down, now or on a timer -->
+    <div class="modal" id="powerModal">
+      <div class="sheet pw-sheet">
+        <div class="sh-head">
+          <b>PC power</b><button class="sh-x" data-close aria-label="Close">✕</button>
+        </div>
+        <div class="pw-active" id="pwActive"></div>
+        <div class="seg seg3" id="pwKind">
+          <button data-kind="sleep" class="sel">Sleep</button><button data-kind="restart">Restart</button
+          ><button data-kind="shutdown">Shut down</button>
+        </div>
+        <div class="sub">When</div>
+        <div class="pw-when" id="pwWhen">
+          <button data-min="15">15 min</button><button data-min="30">30 min</button
+          ><button data-min="60">1 hour</button> <button data-min="90">1½ hours</button
+          ><button data-min="120">2 hours</button>
+        </div>
+        <button class="pw-now hold" id="pwNow">
+          <span class="fill"></span><span id="pwNowText">Hold to sleep now</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- hold for more: one light, the sound outputs + mixer (borrowed from the Media page while open), or PC details -->
+    <div class="modal more" id="moreModal">
+      <div class="sheet mo-sheet" id="moSheet">
+        <div class="mo-grab"><i></i></div>
+        <div class="sh-head">
+          <b id="moTitle"></b><button class="sh-x" data-close aria-label="Close">✕</button>
+        </div>
+        <div class="mo-body" id="moBody">
+          <div class="mo-pane" data-m="light">
+            <div class="mo-l bulb" id="moL">
+              <div class="top2">
+                <button class="bshape" id="moPow" data-action="light.toggle" aria-label="Power"></button>
+                <div class="sub ellip" id="moSt"></div>
+                <span class="bpct" id="moPct">–</span>
+              </div>
+              <div class="lrow bigsl">
+                <input type="range" id="moBr" min="1" max="100" value="50" aria-label="Brightness" />
+              </div>
+              <div class="lrow duo">
+                <div>
+                  <span class="k">Warmth <b id="moCtV">–</b></span
+                  ><input type="range" class="ct" id="moCt" min="1700" max="6500" step="100" value="4000" />
+                </div>
+                <div>
+                  <span class="k">Color</span
+                  ><input type="range" class="hue" id="moHue" min="0" max="359" value="30" />
+                </div>
+              </div>
+              <div class="swatches" id="moSw"></div>
+            </div>
+          </div>
+          <div class="mo-pane" data-m="sound" id="moSound"></div>
+          <div class="mo-pane" data-m="pc">
+            <div class="mo-pc">
+              <div class="seg seg4" id="moTabs">
+                <button data-v="cpu">CPU</button><button data-v="gpu">GPU</button
+                ><button data-v="ram">Memory</button><button data-v="net">Network</button>
+              </div>
+              <div class="mo-pcl">
+                <canvas class="spark" id="moSpark"></canvas>
+                <div class="cores" id="cores" style="--c:var(--c-cpu)"></div>
+                <div class="mo-kv" id="moKv"></div>
+              </div>
+              <div class="mo-top">
+                <div class="label">Top apps by memory</div>
+                <div class="mo-top" id="moTop"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings -->
+    <div class="modal" id="setModal">
+      <div class="sheet set-sheet">
+        <div class="sh-head">
+          <b>Settings</b><button class="sh-x" data-close aria-label="Close">✕</button>
+        </div>
+        <div class="set-tabs seg" id="setTabs">
+          <button data-tab="scenes" class="sel">Scenes</button><button data-tab="warmth">Warmth</button>
+          <button data-tab="weather">Weather</button><button data-tab="onair">On air</button
+          ><button data-tab="standby">Standby</button> <button data-tab="phone">iPhone</button
+          ><button data-tab="panel">Panel</button
+          ><button data-tab="tablet" id="setTabTablet" hidden>Tablet</button>
+        </div>
+        <div class="set-body">
+          <div class="set-pane on" data-pane="scenes">
+            <div class="sub">Each scene sets both lights. Changes save as you go; “Try” shows it now.</div>
+            <div id="setScenes"></div>
+            <button class="linkbtn" id="setScenesReset">Reset scenes to defaults</button>
+          </div>
+          <div class="set-pane" data-pane="warmth">
+            <div class="sub">With <b>Auto warmth</b> on (Lights page), white light follows the day.</div>
+            <div id="setWarm"></div>
+            <div class="set-row">
+              <span>Bedtime <small>night temperature + dim standby from here</small></span
+              ><input type="time" class="waketime" id="setBed" />
+            </div>
+          </div>
+          <div class="set-pane" data-pane="weather">
+            <div class="set-row">
+              <span>Location <small id="setPlaceNow"></small></span>
+            </div>
+            <div class="set-search">
+              <input id="setCity" placeholder="Search a city…" autocomplete="off" /><button id="setCityGo">
+                Search
+              </button>
+            </div>
+            <div id="setCityRes"></div>
+          </div>
+          <div class="set-pane" data-pane="onair">
+            <div class="sub">
+              When an app on the PC uses the mic or camera (a Discord call, Teams, Zoom…), the panel shows
+              <b>ON AIR</b>.
+            </div>
+            <div class="set-row">
+              <span>Turn a light red <small>only lights that are already on; they go back after</small></span
+              ><button class="sw" id="oaLight" aria-label="Red light"></button>
+            </div>
+            <div class="set-row">
+              <span>Which light</span>
+              <div class="seg set-seg" id="oaBulb"></div>
+            </div>
+            <div class="set-row">
+              <span>Microphone counts</span><button class="sw" id="oaMic" aria-label="Microphone"></button>
+            </div>
+            <div class="set-row">
+              <span>Camera counts</span><button class="sw" id="oaCam" aria-label="Camera"></button>
+            </div>
+            <div class="set-row">
+              <span>Apps <small>tap one to ignore it (or to count it again)</small></span>
+              <div class="oa-apps" id="oaApps"></div>
+            </div>
+            <div class="set-row">
+              <span>Preview</span><button class="btn" id="oaTry">Show the red light for 5 s</button>
+            </div>
+          </div>
+          <div class="set-pane" data-pane="standby">
+            <div class="set-row">
+              <span>Standby starts after <small>idle minutes on the panel</small></span>
+              <div class="seg set-seg" id="setIdle">
+                <button data-v="1">1</button><button data-v="3">3</button><button data-v="5">5</button
+                ><button data-v="10">10</button><button data-v="0">Never</button>
+              </div>
+            </div>
+            <div class="set-row">
+              <span>New photo every</span>
+              <div class="seg set-seg" id="setPhoto">
+                <button data-v="30">30 s</button><button data-v="60">1 min</button
+                ><button data-v="120">2 min</button><button data-v="300">5 min</button>
+              </div>
+            </div>
+            <div class="set-row">
+              <span>Music visualizer <small>live bars in the song's colours while music plays</small></span>
+              <button class="sw" id="setViz" aria-label="Music visualizer"></button>
+            </div>
+          </div>
+          <div class="set-pane" data-pane="phone">
+            <div class="ph-h">Your alarm turns on the lights</div>
+            <div class="ph-plan" id="phPlan"></div>
+            <div class="sub">
+              It starts from no light and rises slowly from one step to the next, then the lights stay on.
+            </div>
+            <div class="ph-two">
+              <button class="btn" id="phAlarmCopy">Copy the link</button
+              ><button class="btn" id="phAlarmTry">Quick preview</button>
+            </div>
+            <ol class="ph-steps">
+              <li>
+                In the <b>Shortcuts</b> app, make a new shortcut called <b>Alarm lights</b> with the action
+                <b>Get Contents of URL</b>, and paste the link.
+              </li>
+              <li>Open the arrow in that action and set <b>Method</b> to <b>POST</b>.</li>
+              <li>
+                Press ▶ once and allow what the iPhone asks. The lights should come on, very dim at first.
+              </li>
+              <li>
+                <b>Newer iOS:</b> in the shortcut, tap <b>Edit</b> → <b>Automation</b> → <b>Alarm</b>. Then ⓘ
+                → <b>Privacy</b> → turn on <b>Allow Running When Locked</b>.<br /><b>Older iOS:</b>
+                <b>Automation</b> tab → <b>+</b> → <b>Alarm</b> → <b>Goes Off</b>, <b>Run Immediately</b>, and
+                choose <b>Alarm lights</b>.
+              </li>
+              <li>Test it: set an alarm two minutes ahead and lock the phone.</li>
+            </ol>
+            <div class="ph-h">Send to PC from the share button</div>
+            <div class="ph-two one"><button class="btn" id="phSendCopy">Copy the link</button></div>
+            <ol class="ph-steps">
+              <li>In <b>Shortcuts</b>, make a new shortcut called <b>Send to PC</b>.</li>
+              <li>
+                In its details (ⓘ), turn on <b>Show in Share Sheet</b>. Let it accept <b>Images</b>,
+                <b>Text</b> and <b>URLs</b> only.
+              </li>
+              <li>
+                Add <b>Get Contents of URL</b>, paste the link, and set <b>Method</b> to <b>POST</b> and
+                <b>Request Body</b> to <b>Form</b>.
+              </li>
+              <li>
+                Add a <b>Text</b> field named <b>text</b> and a <b>File</b> field named <b>file</b>. Set both
+                to <b>Shortcut Input</b>.
+              </li>
+              <li>
+                Optional: add <b>Show Notification</b> with <b>Contents of URL</b>, to see what the PC did.
+              </li>
+            </ol>
+            <div class="ph-h">Remote</div>
+            <div class="set-row">
+              <span>Pointer speed</span>
+              <div class="seg set-seg" id="phSpeed">
+                <button data-v="0.7">Slow</button><button data-v="1">Normal</button
+                ><button data-v="1.5">Fast</button>
+              </div>
+            </div>
+            <div class="set-row">
+              <span>Phones that may use the PC <small id="phPhones"></small></span
+              ><button class="btn" id="phForget">Forget them all</button>
+            </div>
+            <div class="sub">
+              The links contain your panel's key: use them only in your own shortcuts, and don't share those.
+            </div>
+          </div>
+          <div class="set-pane" data-pane="panel">
+            <div class="set-row">
+              <span>Album colour <small>how much the playing song's colour tints the panel</small></span>
+              <div class="seg set-seg" id="setTint">
+                <button data-v="off">Off</button><button data-v="subtle">Subtle</button
+                ><button data-v="vivid">Vivid</button><button data-v="immersive">Immersive</button>
+              </div>
+            </div>
+            <div class="set-row">
+              <span>Back to the home page <small>after this many idle minutes</small></span>
+              <div class="seg set-seg" id="setHome">
+                <button data-v="1">1</button><button data-v="2">2</button><button data-v="5">5</button
+                ><button data-v="0">Never</button>
+              </div>
+            </div>
+            <div class="set-row">
+              <span
+                >Switch pages by itself
+                <small
+                  >a game starts → Gaming, rain on the way → Weather. It asks first, with a countdown.</small
+                ></span
+              >
+              <button class="sw" id="setAuto" aria-label="Switch pages by itself"></button>
+            </div>
+            <div class="set-row">
+              <span>Smart stack <small>what the bottom dashboard card cycles through</small></span>
+              <div class="stk-pick" id="setStack"></div>
+            </div>
+            <div class="set-row">
+              <span>Pages <small>order, hide, home page · or long-press the dock</small></span
+              ><button class="btn" id="setPages">Arrange pages</button>
+            </div>
+          </div>
+          <div class="set-pane" data-pane="tablet">
+            <div class="set-row">
+              <span
+                >Wave to wake
+                <small
+                  >a hand over the front camera (the sensor is beside it) leaves the clock screen</small
+                ></span
+              >
+              <button class="sw" id="snWake" aria-label="Wave to wake"></button>
+            </div>
+            <div class="set-row">
+              <span>A wave while awake</span>
+              <div class="seg set-seg" id="snAwake">
+                <button data-v="none">Nothing</button><button data-v="lights">Lights on/off</button
+                ><button data-v="page">Next page</button>
+              </div>
+            </div>
+            <div class="set-row">
+              <span
+                >Wave from further away
+                <small
+                  >the front camera watches for a hand passing in front · tiny picture, never saved or
+                  sent</small
+                ></span
+              >
+              <button class="sw" id="snCam" aria-label="Camera wave"></button>
+            </div>
+            <div class="set-row">
+              <span>Camera wave distance <small>Far also reacts to bigger movements nearby</small></span>
+              <div class="seg set-seg" id="snCamDist">
+                <button data-v="close">Close</button><button data-v="medium">Medium</button
+                ><button data-v="far">Far</button>
+              </div>
+            </div>
+            <div class="set-row">
+              <span
+                >Brightness follows the room
+                <small>light sensor: dimmer in the dark, brighter in daylight</small></span
+              >
+              <button class="sw" id="snAuto" aria-label="Brightness follows the room"></button>
+            </div>
+            <div class="set-row">
+              <span>Dark room</span>
+              <div class="seg set-seg" id="snLo">
+                <button data-v="0.03">3%</button><button data-v="0.06">6%</button
+                ><button data-v="0.1">10%</button><button data-v="0.2">20%</button>
+              </div>
+            </div>
+            <div class="set-row">
+              <span>Bright room</span>
+              <div class="seg set-seg" id="snHi">
+                <button data-v="0.5">50%</button><button data-v="0.65">65%</button
+                ><button data-v="0.8">80%</button><button data-v="1">100%</button>
+              </div>
+            </div>
+            <div class="set-row">
+              <span>At night <small>from bedtime to sunrise, never brighter than</small></span>
+              <div class="seg set-seg" id="snNight">
+                <button data-v="0.03">3%</button><button data-v="0.08">8%</button
+                ><button data-v="0.15">15%</button><button data-v="0">No limit</button>
+              </div>
+            </div>
+            <div class="set-row">
+              <span>Right now <small id="snNow">…</small></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- phone only: trackpad and keyboard for the PC -->
+    <div class="modal" id="remModal">
+      <div class="sheet rem-sheet">
+        <div class="sh-head">
+          <span><b>Remote</b><span class="rem-st" id="remSt"></span></span
+          ><button class="sh-x" data-close aria-label="Close">✕</button>
+        </div>
+        <input
+          class="rem-type"
+          id="remType"
+          type="text"
+          placeholder="Tap here to type on the PC"
+          aria-label="Type on the PC"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          enterkeyhint="enter"
+        />
+        <div class="rem-pad" id="remPad">
+          <p>
+            <b>Drag</b> to move · <b>tap</b> to click<br /><b>Two fingers</b> to scroll · two-finger tap:
+            right click<br /><b>Tap, then drag</b> to move a window or select
+          </p>
+          <div class="rem-code" id="remCode"></div>
+        </div>
+        <div class="rem-btns">
+          <button data-b="left">Left click</button><button data-b="right">Right click</button>
+        </div>
+        <div class="rem-keys" id="remKeys">
+          <button data-k="esc">Esc</button><button data-k="tab">Tab</button><button data-k="win">Win</button
+          ><button data-k="alttab">Switch</button><button data-k="full">F11</button
+          ><button data-k="enter">Enter</button><button data-k="copy">Copy</button
+          ><button data-k="paste">Paste</button><button data-k="undo">Undo</button
+          ><button data-k="voldown" data-r aria-label="Volume down">Vol −</button
+          ><button data-k="volup" data-r aria-label="Volume up">Vol +</button
+          ><button data-k="play" aria-label="Play or pause">⏯&#xFE0E;</button
+          ><button data-k="left" data-r aria-label="Left">←</button
+          ><button data-k="down" data-r aria-label="Down">↓</button
+          ><button data-k="up" data-r aria-label="Up">↑</button
+          ><button data-k="right" data-r aria-label="Right">→</button><button data-k="space">Space</button
+          ><button data-k="backspace" data-r aria-label="Backspace">⌫</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- the PC is asleep: one tap sends Wake-on-LAN from the tablet -->
+    <button class="wakepc" id="wakePc">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M12 3v8M6.3 6.3a8 8 0 1 0 11.4 0" /></svg
+      ><span id="wakeText">PC is off or asleep · <b>Wake it</b></span>
+    </button>
+
+    <div class="onair" id="onAir"><i></i><b>ON AIR</b><span class="what" id="onAirWhat"></span></div>
+    <!-- page overview: long-press the dock -->
+    <div class="ovw" id="ovw">
+      <div class="ovw-head">
+        <b>Pages</b><span class="sub" id="ovwSub">Tap one to open it</span><span class="sp"></span>
+        <button id="ovwEdit">Arrange</button><button class="done" id="ovwDone">Done</button>
+      </div>
+      <div class="ovw-grid" id="ovwGrid"></div>
+    </div>
+    <!-- an automatic page switch, asking first -->
+    <div class="suggest" id="suggest">
+      <span id="sgText"></span><button id="sgStay">Stay</button><button class="go" id="sgGo">Go now</button>
+    </div>
+    <div class="toast" id="toast"></div>
+    <div class="modal" id="modal">
+      <div>
+        <img id="shotImg" alt="Screenshot" />
+        <p id="shotName"></p>
+      </div>
+    </div>
+    <div class="gate" id="gate">
+      <div>
+        <h2>Not connected</h2>
+        <p class="sub">
+          Open this page from the QR code shown at<br /><code>http://127.0.0.1:8765/connect</code> on the
+          laptop.
+        </p>
+      </div>
+    </div>
+
+    <script src="js/core.js"></script>
+    <script src="js/weather-icons.js"></script>
+    <script src="js/pages.js"></script>
+    <script src="js/controls.js"></script>
+    <script src="js/shortcuts.js"></script>
+    <script src="js/media.js"></script>
+    <script src="js/lights.js"></script>
+    <script src="js/mixer.js"></script>
+    <script src="js/weather-data.js"></script>
+    <script src="js/sky.js"></script>
+    <script src="js/standby.js"></script>
+    <script src="js/visualizer.js"></script>
+    <script src="js/auto-switch.js"></script>
+    <script src="js/render.js"></script>
+    <script src="js/smart-stack.js"></script>
+    <script src="js/render-media.js"></script>
+    <script src="js/weather-page.js"></script>
+    <script src="js/power.js"></script>
+    <script src="js/settings.js"></script>
+    <script src="js/page-overview.js"></script>
+    <script src="js/spotify.js"></script>
+    <script src="js/scene-pictures.js"></script>
+    <script src="js/pills.js"></script>
+    <script src="js/player.js"></script>
+    <script src="js/details-sheet.js"></script>
+    <script src="js/long-titles.js"></script>
+    <script src="js/on-air.js"></script>
+    <script src="js/phone.js"></script>
+    <script src="js/phone-remote.js"></script>
+    <script src="js/polling.js"></script>
+  </body>
+</html>

@@ -1,0 +1,383 @@
+/* sheets (power, settings) */
+.sheet {
+  width: min(760px, 94vw);
+  max-height: 90vh;
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 18px 20px;
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+.sh-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 20px;
+}
+.sh-x {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  padding: 0;
+  color: var(--muted);
+}
+.pw-sheet .seg button {
+  padding: 14px 6px;
+  font-size: 16px;
+}
+.pw-when {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+.pw-when button {
+  padding: 14px 4px;
+  font-weight: 600;
+}
+.pw-now {
+  padding: 16px;
+  font-weight: 650;
+  font-size: 16px;
+  background: rgba(255, 93, 93, 0.16);
+  color: #ffc4c4;
+}
+.pw-now .fill {
+  background: rgba(255, 93, 93, 0.35) !important;
+}
+.pw-active {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(255, 180, 92, 0.14);
+  color: #ffe0b8;
+  font-weight: 600;
+}
+.pw-active.on {
+  display: flex;
+}
+.pw-active button {
+  padding: 8px 16px;
+  background: rgba(0, 0, 0, 0.25);
+}
+.grid4 {
+  grid-template-columns: repeat(4, 1fr) !important;
+}
+#powerBtn.armed {
+  --sc: 255, 180, 92;
+  color: #ffd9a8;
+  background: rgba(255, 180, 92, 0.14);
+}
+.grid3.inline #powerBtn {
+  --sc: 255, 120, 110;
+}
+.set-sheet {
+  grid-template-rows: auto auto minmax(0, 1fr);
+  height: min(640px, 90vh);
+}
+.set-tabs {
+  grid-template-columns: repeat(4, 1fr);
+}
+.set-tabs button {
+  padding: 10px 4px;
+}
+.set-body {
+  overflow-y: auto;
+  min-height: 0;
+  padding-right: 4px;
+}
+.set-pane {
+  display: none;
+  gap: 12px;
+  align-content: start;
+}
+.set-pane.on {
+  display: grid;
+}
+.set-pane > .sub {
+  line-height: 1.4;
+}
+.scn {
+  display: grid;
+  grid-template-columns: 2.4em 5.2em minmax(0, 1fr) auto;
+  gap: 6px 12px;
+  align-items: center;
+  padding: 10px 12px;
+  background: var(--card2);
+  border-radius: 16px;
+}
+.scn .sw2 {
+  width: 2.4em;
+  height: 2.4em;
+  border-radius: 50%;
+  grid-row: span 2;
+  box-shadow: 0 0 calc(18px * var(--a, 0.5)) rgba(var(--c), 0.8);
+  background: rgba(var(--c), calc(0.25 + 0.75 * var(--a, 0.5)));
+}
+.scn b {
+  grid-row: span 2;
+  font-size: 16px;
+}
+.scn .lrow {
+  gap: 10px;
+}
+.scn .lrow .k {
+  width: 5.6em;
+}
+.scn .lrow .pct {
+  width: 3.8em;
+}
+.scn .try {
+  grid-row: span 2;
+  padding: 10px 14px;
+  font-weight: 600;
+}
+.set-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 2px;
+  border-top: 1px solid var(--line);
+}
+.set-row:first-child {
+  border-top: 0;
+}
+.set-row span {
+  font-weight: 600;
+}
+.set-row small {
+  display: block;
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 2px;
+}
+.set-seg {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+}
+.set-seg button {
+  padding: 8px 12px;
+}
+.set-search {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+.set-search input {
+  background: var(--card2);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font: inherit;
+}
+.set-search button {
+  padding: 0 18px;
+  font-weight: 600;
+}
+#setCityRes {
+  display: grid;
+  gap: 6px;
+}
+#setCityRes button {
+  text-align: left;
+  padding: 12px 14px;
+}
+#setCityRes small {
+  color: var(--muted);
+  margin-left: 8px;
+}
+.navgear {
+  padding: 0 12px !important;
+}
+.wakepc {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(255, 180, 92, 0.16);
+  color: #ffe0b8;
+  border: 1px solid rgba(255, 180, 92, 0.4);
+  font-size: 15px;
+}
+.wakepc svg {
+  width: 18px;
+  height: 18px;
+}
+body.pcoff .wakepc {
+  display: flex;
+}
+.wakepc b {
+  color: #fff;
+}
+
+/* ON AIR: mic / camera in use on the PC. Fixed pill, also above the standby screen */
+.onair {
+  position: fixed;
+  left: 14px;
+  bottom: 16px;
+  z-index: 8;
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 18px 8px 14px;
+  border-radius: 999px;
+  background: rgba(150, 20, 20, 0.88);
+  color: #ffe5e2;
+  border: 1px solid rgba(255, 110, 100, 0.55);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.onair.on {
+  display: flex;
+}
+.onair b {
+  letter-spacing: 0.14em;
+  color: #fff;
+  font-size: 13px;
+}
+.onair i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ff4a3d;
+  animation: airpulse 1.6s ease-in-out infinite;
+  will-change: opacity;
+}
+.onair .what {
+  opacity: 0.85;
+}
+.onair svg {
+  width: 15px;
+  height: 15px;
+  opacity: 0.9;
+}
+@keyframes airpulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+.desk.show ~ .onair {
+  top: 22px;
+  bottom: auto;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 24px 12px 18px;
+  font-size: 18px;
+}
+.desk.show ~ .onair b {
+  font-size: 17px;
+}
+.oa-apps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.oa-apps button {
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: var(--card2);
+  font-size: 13px;
+}
+.oa-apps button small {
+  color: var(--muted);
+  margin-left: 6px;
+}
+.set-pane .sw {
+  transform: scale(0.85);
+  transform-origin: right center;
+}
+.set-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+}
+@media (max-width: 1100px) {
+  .onair:not(.desk.show ~ .onair) .what {
+    display: none;
+  }
+  .onair {
+    left: 10px;
+    bottom: 12px;
+    padding: 8px 12px;
+  }
+}
+
+/* short screens (the tablet's browser ignores the 1280 viewport and lays out at 853x533) */
+@media (max-height: 600px) {
+  .sheet {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+  .pw-when button,
+  .pw-sheet .seg button {
+    padding: 9px 4px;
+  }
+  [data-page='lights'] .section {
+    gap: 5px;
+  }
+  [data-page='lights'] .card {
+    padding: 8px 12px;
+  }
+  [data-page='lights'] .col {
+    gap: 6px;
+  }
+  [data-page='lights'] .lrow {
+    gap: 10px;
+  }
+  [data-page='lights'] input[type='range'] {
+    height: 22px;
+  }
+  .bulb.zoned .lrow {
+    display: none;
+  } /* locked during screen sync anyway: show the zone picker instead */
+  .scenes button small {
+    display: none;
+  }
+  .scenes button {
+    padding: 6px 4px;
+    flex-direction: row;
+    justify-content: center;
+    gap: 6px;
+  }
+  [data-page='lights'] .auto .sub {
+    display: none;
+  }
+  [data-page='lights'] .seg.sync button {
+    padding: 6px;
+  }
+  [data-page='lights'] .seg.sm button {
+    padding: 5px 4px;
+  }
+  [data-page='lights'] .grid2 > .btn {
+    padding: 6px;
+  }
+  .sleeprow .btn {
+    padding: 5px 4px;
+  }
+  .waketime {
+    padding: 4px 8px;
+  }
+  [data-page='lights'] .sw {
+    transform: scale(0.85);
+    transform-origin: right center;
+  }
+  .grid3.inline .btn {
+    white-space: nowrap;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+}

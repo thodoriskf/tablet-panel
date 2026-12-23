@@ -1,0 +1,301 @@
+/* Spotify library: browse and pick music */
+/* the library is the Media page's right half; its last tab ("Sound") holds output / monitor / mixer */
+.sp-pane {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: 10px;
+  min-height: 0;
+}
+.sp-head {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  align-items: center;
+}
+.sp-head .sh-x {
+  font-size: 22px;
+  display: none;
+}
+.sp-pane.deep .sp-head {
+  grid-template-columns: auto 1fr;
+}
+.sp-pane.deep #spBack {
+  display: block;
+}
+.sp-pane.sound .sp-head {
+  display: none;
+}
+.sp-pane.sound {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.sp-sound {
+  display: none;
+  overflow-y: auto;
+  min-height: 0;
+  gap: clamp(12px, 2.2vh, 20px);
+  align-content: start;
+}
+.sp-pane.sound .sp-sound {
+  display: grid;
+}
+.sp-pane.sound .sp-body {
+  display: none;
+}
+.sp-tab-sound {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.sp-tab-sound svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+.sp-tabs {
+  grid-template-columns: repeat(6, auto) !important;
+}
+.sp-search input {
+  width: 100%;
+  background: var(--card2);
+  color: var(--text);
+  border: 0;
+  border-radius: 14px;
+  padding: 12px 16px;
+  font: inherit;
+  font-size: 16px;
+}
+.sp-tabs button {
+  padding: 8px 6px;
+  font-size: clamp(12px, 1.8vh, 14px);
+}
+.sp-pane.deep .sp-tabs button.sel {
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+}
+.sp-body {
+  overflow-y: auto;
+  min-height: 0;
+  padding-right: 4px;
+  -webkit-overflow-scrolling: touch;
+}
+.sp-body h4 {
+  margin: 14px 2px 8px;
+  font-size: 15px;
+  color: #a3a9ba;
+  font-weight: 650;
+}
+.sp-body h4:first-child {
+  margin-top: 2px;
+}
+.sp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 10px;
+}
+.sp-tile {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  text-align: left;
+  padding: 10px;
+  border-radius: 16px;
+  background: var(--card2);
+  min-width: 0;
+}
+.sp-tile img,
+.sp-tile .ph {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 10px;
+  background: var(--card3);
+  display: block;
+}
+.sp-tile.round img,
+.sp-tile.round .ph {
+  border-radius: 50%;
+}
+.sp-tile b,
+.sp-tile span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sp-tile b {
+  font-size: 14px;
+}
+.sp-tile span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.sp-rows {
+  display: grid;
+  gap: 2px;
+}
+.sp-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto 44px;
+  gap: 12px;
+  align-items: center;
+  padding: 6px 8px;
+  border-radius: 12px;
+  background: transparent;
+  text-align: left;
+}
+.sp-row:nth-child(odd) {
+  background: rgba(255, 255, 255, 0.025);
+}
+.sp-row img,
+.sp-row .ph {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--card3);
+}
+.sp-row .t {
+  min-width: 0;
+  display: grid;
+}
+.sp-row .t b,
+.sp-row .t span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sp-row .t b {
+  font-size: 15px;
+  font-weight: 600;
+}
+.sp-row .t span,
+.sp-row .d {
+  font-size: 13px;
+  color: var(--muted);
+}
+.sp-row.now .t b {
+  color: #1ed760;
+}
+.sp-row .qadd {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 12px;
+  font-size: 20px;
+  color: var(--muted);
+  background: var(--card2);
+}
+.sp-hero {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 16px;
+  align-items: end;
+  margin-bottom: 12px;
+}
+.sp-hero img,
+.sp-hero .ph {
+  width: 120px;
+  height: 120px;
+  border-radius: 14px;
+  object-fit: cover;
+  background: var(--card3);
+}
+.sp-hero.round img {
+  border-radius: 50%;
+}
+.sp-hero h3 {
+  margin: 0 0 4px;
+  font-size: 26px;
+  line-height: 1.15;
+}
+.sp-hero .sub {
+  margin-bottom: 12px;
+}
+.sp-acts {
+  display: flex;
+  gap: 10px;
+}
+.sp-acts button {
+  padding: 11px 22px;
+  font-weight: 700;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sp-acts .play {
+  background: #1ed760;
+  color: #08130c;
+}
+.sp-acts svg {
+  width: 18px;
+  height: 18px;
+}
+.sp-msg {
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.sp-msg code {
+  background: var(--card2);
+  padding: 2px 8px;
+  border-radius: 6px;
+  color: var(--text);
+}
+.sp-more {
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px;
+  font-weight: 600;
+}
+@media (max-height: 600px) {
+  .sp-hero {
+    grid-template-columns: 96px minmax(0, 1fr);
+  }
+  .sp-hero img,
+  .sp-hero .ph {
+    width: 96px;
+    height: 96px;
+  }
+  .sp-hero h3 {
+    font-size: 20px;
+  }
+  .sp-grid {
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 8px;
+  }
+  .sp-tile {
+    padding: 7px;
+  }
+  .sp-tabs button {
+    padding: 5px 4px;
+    font-size: 12px;
+  }
+  .sp-acts button {
+    padding: 8px 16px;
+  }
+  .sp-row {
+    grid-template-columns: 36px minmax(0, 1fr) auto 36px;
+    padding: 4px 6px;
+  }
+  .sp-row img,
+  .sp-row .ph {
+    width: 36px;
+    height: 36px;
+  }
+  .sp-search input {
+    padding: 8px 12px;
+  }
+}
+.stk-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+}
+.stk-pick button {
+  padding: 8px 12px;
+  font-size: 13px;
+}

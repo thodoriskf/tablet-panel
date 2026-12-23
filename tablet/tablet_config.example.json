@@ -1,0 +1,19 @@
+{
+  "port": 8080,
+  "pc": {
+    "url": "http://192.168.1.10:8765",
+    "token": "the token from config.json on the PC"
+  },
+  "xiaomi_lights": {
+    "192.168.1.50": { "token": "32 hex digits", "name": "Ceiling" }
+  },
+  "weather": { "name": "London", "lat": 51.51, "lon": -0.13 },
+  "lights_auto": {
+    "screen_sync": false,
+    "warmth": true,
+    "day_k": 5000,
+    "evening_k": 2700,
+    "night_k": 2000,
+    "bedtime": "23:30"
+  }
+}

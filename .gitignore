@@ -1,0 +1,23 @@
+# keys, tokens and addresses of your own setup
+config.json
+config.backup*.json
+tablet/tablet_config.json
+phone-link.html
+*.keystore
+
+# written while running
+*.log
+heartbeat.json
+sensors.json
+static_cache.json
+icons/
+photos/
+
+# built
+tablet/index.html
+android/build/
+*.apk
+*.idsig
+
+.venv/
+__pycache__/

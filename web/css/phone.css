@@ -1,0 +1,1483 @@
+/* Phone layout. Everything hangs on <html class="phone">, set in <head> when the short side of the screen is
+   under 500 px, so nothing here reaches the tablet. Every page is one scrolling column, the dock is a tab bar
+   near the thumb, and sheets come from the bottom. phone.js drives the sliders, because on an iPhone a range
+   input only moves when its small handle is grabbed. */
+html:not(.phone) .ph-only {
+  display: none !important;
+}
+.phone {
+  --fullh: 100dvh;
+  --st: env(safe-area-inset-top, 0px);
+  --sb: env(safe-area-inset-bottom, 0px);
+  --tab: 54px;
+  --side: 12px;
+  --gap: 12px;
+  --nav: 44px;
+  -webkit-text-size-adjust: 100%;
+}
+@media (display-mode: standalone) {
+  .phone {
+    --fullh: 100vh;
+  }
+} /* from the Home Screen there is no browser bar to leave room for */
+.phone body {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: var(--fullh);
+  overscroll-behavior: none;
+  -webkit-touch-callout: none;
+}
+.phone .viewport,
+.phone .pages {
+  height: 100%;
+}
+.phone .page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  height: 100%;
+  overflow: hidden auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: none;
+  padding: calc(var(--st) + 10px) var(--side) calc(var(--tab) + var(--sb) + 18px);
+}
+.phone .page::-webkit-scrollbar {
+  display: none;
+}
+.phone .page :is(.head, .card, .stats, .wx-l, .wx-r, .sky) {
+  flex: none;
+}
+.phone .col {
+  display: contents;
+}
+.phone .card {
+  padding: 14px;
+}
+.phone .label {
+  font-size: 14px;
+}
+.phone .sub {
+  font-size: 13px;
+}
+/* the status bar stays readable while a page scrolls under it */
+.phone body::after {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: calc(var(--st) * 1.15);
+  z-index: 4;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000 55%, transparent);
+  mask-image: linear-gradient(#000 55%, transparent);
+  background: rgba(11, 13, 18, 0.5);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+/* tab bar */
+.phone .nav {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  transform: none;
+  width: auto;
+  gap: 0;
+  border-radius: 0;
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 4px max(4px, env(safe-area-inset-right, 0px)) var(--sb)
+    max(4px, env(safe-area-inset-left, 0px));
+  height: calc(var(--tab) + var(--sb));
+  background: rgba(17, 20, 27, 0.86);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+.phone .nav button {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 48px;
+  padding: 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  border-radius: 14px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #8e95a8;
+}
+.phone .nav button svg {
+  width: 23px;
+  height: 23px;
+}
+.phone .nav button.on,
+.phone body.tint-immersive .nav button.on {
+  background: none;
+  box-shadow: none;
+  color: #a9bdff;
+}
+.phone .nav .navgear {
+  display: none;
+}
+
+/* home: weather + date on the left, bell and settings on the right */
+.phone .head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 12px;
+  padding: 2px 4px;
+  order: 0;
+}
+.phone .head > div:first-child,
+.phone .headmid {
+  display: contents;
+}
+.phone .clock,
+.phone #fs,
+.phone #clockBtn,
+.phone .head #uptime,
+.phone .head #battery {
+  display: none;
+}
+.phone .wx {
+  grid-area: 1 / 1;
+  font-size: 25px;
+  font-weight: 650;
+  min-width: 0;
+}
+.phone .wx .sub {
+  font-size: 17px;
+  font-weight: 500;
+  color: #c3c8d5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.phone .date {
+  grid-area: 2 / 1;
+  margin: 2px 0 0;
+  font-size: 14px;
+}
+.phone .nextev {
+  grid-area: 3 / 1 / auto / span 2;
+  font-size: 14px;
+}
+.phone .nextev:empty {
+  display: none;
+}
+.phone .head-r {
+  grid-area: 1 / 2 / span 2;
+  gap: 8px;
+  font-size: 13px;
+}
+.phone .dot.on,
+.phone .dot.on + #conn {
+  display: none;
+} /* only say something when it is NOT connected */
+.phone .iconbtn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+.phone .zone,
+.phone .rev {
+  display: contents;
+}
+.phone .rev::after {
+  content: none;
+}
+.phone .rev > .card {
+  transform: none !important;
+  transition: none !important;
+  will-change: auto;
+  height: auto;
+  border-bottom-color: var(--line);
+}
+.phone .lcard {
+  order: 1;
+}
+.phone .dnp {
+  order: 2;
+}
+.phone .snd {
+  order: 3;
+}
+.phone #stack {
+  order: 4;
+}
+.phone .stats4 {
+  order: 5;
+}
+.phone .dashR .section {
+  order: 6;
+}
+
+/* lights: one wide pill each, then the four scenes */
+.phone .lcard {
+  display: grid;
+  grid-template-rows: none;
+  gap: 12px;
+}
+.phone .lcard .label {
+  display: flex;
+  min-height: 26px;
+}
+.phone .lcard .label .r:not(.ph-only) {
+  display: none;
+}
+.phone #phAll {
+  margin-left: auto;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 650;
+  background: var(--card3);
+  color: #ffe3a8;
+}
+.phone .pills {
+  grid-template-columns: 1fr;
+}
+.phone .pill {
+  --ph: 62px;
+  touch-action: pan-y;
+  gap: 13px;
+  padding: 0 20px 0 8px;
+}
+.phone .pill .pn b {
+  font-size: 17px;
+}
+.phone .pill .pn small {
+  font-size: 13px;
+}
+.phone .pill .pp {
+  font-size: 21px;
+}
+.phone .pill .pi {
+  width: 46px;
+  height: 46px;
+}
+.phone .gal,
+.phone .playing .lcard .gal {
+  opacity: 1;
+  pointer-events: auto;
+  transition: none;
+}
+.phone #dashGal {
+  grid-auto-rows: 84px;
+}
+.phone #dashGal button {
+  border-radius: 16px;
+}
+.phone #dashGal button span {
+  left: 9px;
+  right: 6px;
+  bottom: 7px;
+  font-size: 13.5px;
+}
+.phone #dashGal button small {
+  display: none;
+}
+
+/* player: small while nothing plays, cover + words + big buttons while something does */
+.phone .dnp {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px 14px;
+  align-items: center;
+  padding: 12px;
+}
+.phone .dn-art,
+.phone .playing .dn-art {
+  position: static;
+  transform: none;
+  transition: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+}
+.phone .dnp.has .dn-art {
+  width: 88px;
+  height: 88px;
+  border-radius: 16px;
+}
+.phone .dn-slim,
+.phone .dn-big {
+  position: static;
+  height: auto;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  transition: none;
+}
+.phone .dnp.has .dn-slim,
+.phone .dnp:not(.has) .dn-big {
+  display: none;
+}
+.phone .dnp.has .dn-big {
+  display: contents;
+}
+.phone .dn-t b {
+  font-size: 16px;
+}
+.phone .dn-t > span {
+  font-size: 13.5px;
+}
+.phone .dn-big .dn-t {
+  align-self: start;
+  padding-top: 3px;
+}
+.phone .dn-big .dn-t b {
+  font-size: 19px;
+}
+.phone .dn-big .dn-t > span {
+  font-size: 14px;
+}
+.phone .dnp.has .dn-art {
+  grid-row: 1 / span 2;
+}
+.phone .dn-ly {
+  align-content: end;
+  align-self: end;
+}
+.phone .dn-ly p:first-child {
+  font-size: 14px;
+}
+.phone .dn-ly p:last-child {
+  font-size: 12.5px;
+}
+.phone .dn-ly.long p:first-child {
+  -webkit-line-clamp: 1;
+}
+.phone .dn-big .dn-bar,
+.phone .dn-big .dn-c {
+  grid-column: 1 / -1;
+}
+.phone .dn-c button {
+  width: 54px;
+  height: 44px;
+}
+.phone .dn-big .dn-c button {
+  width: auto;
+  height: 50px;
+}
+.phone .dn-c svg {
+  width: 26px;
+  height: 26px;
+}
+
+/* sound */
+.phone .snd {
+  grid-template-columns: 84px minmax(0, 1fr);
+  padding: 12px;
+}
+.phone .snd .mic {
+  width: auto;
+  font-size: 13px;
+}
+.phone .snd .mic svg {
+  width: 32px;
+  height: 32px;
+}
+.phone .snd .pill {
+  --ph: 58px;
+}
+.phone .snd .pill .pi {
+  width: 42px;
+  height: 42px;
+}
+.phone .snd .pill .pn small {
+  display: none;
+}
+.phone .sndout {
+  padding: 11px 14px;
+  font-size: 14px;
+}
+.phone .sndout small {
+  display: none;
+}
+
+.phone .stk-hours {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  font-size: 13px;
+}
+.phone .stk-hours > :nth-child(n + 7) {
+  display: none;
+}
+.phone .stk-hours b {
+  font-size: 14px;
+  margin-top: 2px;
+}
+.phone .stk-hours b .mi {
+  display: block;
+  width: 28px;
+  height: 28px;
+  margin: 0 auto 2px;
+}
+.phone .stack .top {
+  grid-template-columns: 1fr 1fr;
+  gap: 7px 22px;
+}
+.phone .stack .top div,
+.phone .stk-list {
+  font-size: 14px;
+}
+.phone .stk-body {
+  align-items: center;
+  touch-action: pan-x pan-y;
+}
+
+.phone .stats4 {
+  grid-template-columns: 1fr 1fr;
+}
+.phone .stats4 .tile {
+  --px: 14px;
+  height: 112px;
+  padding: 12px var(--px) 0;
+}
+.phone .stats4 .big {
+  font-size: 28px;
+}
+.phone .stats4 .big.net {
+  font-size: 17px;
+  line-height: 19px;
+}
+.phone .stats4 .kv {
+  font-size: 13px;
+}
+.phone .stats4 .bar {
+  margin-bottom: 14px;
+}
+
+.phone .dashR .section {
+  grid-template-rows: none;
+  gap: 12px;
+}
+.phone .dashR .section > .grid3 {
+  grid-auto-rows: auto;
+  gap: 10px;
+}
+.phone .appGrid .ib {
+  flex-direction: column !important;
+  justify-content: center !important;
+  text-align: center;
+  gap: 7px !important;
+  padding: 12px 4px 10px !important;
+  font-size: 13px;
+}
+.phone .appGrid .ib span {
+  max-width: 100%;
+}
+.phone .appGrid .ib img {
+  width: 34px;
+  height: 34px;
+}
+.phone #buttons {
+  grid-template-columns: 1fr 1fr;
+}
+.phone #buttons .ib {
+  padding: 9px 11px !important;
+  font-size: 14px;
+  min-height: 52px;
+}
+.phone #buttons .ib .sh {
+  width: 32px;
+  height: 32px;
+}
+.phone .linkbtn {
+  font-size: 14px;
+  padding: 6px 8px;
+  margin: -6px -4px -6px 0;
+}
+.phone .label .linkbtn.r {
+  margin-left: auto;
+}
+.phone .grid4.inline .btn {
+  flex-direction: column;
+  gap: 7px;
+  padding: 13px 2px 11px;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.phone .grid4.inline .btn svg {
+  width: 24px;
+  height: 24px;
+}
+.phone #phPc {
+  font-size: 13px;
+  display: flex;
+  gap: 10px;
+}
+
+/* the PC is off: only what still works, and one big way to wake it */
+.phone body.pcoff .page[data-page='dash'] :is(.dnp, .snd, #stack, .stats4, .dashR .section) {
+  display: none;
+}
+.phone .wakepc {
+  top: auto;
+  bottom: calc(var(--tab) + var(--sb) + 12px);
+  left: var(--side);
+  right: var(--side);
+  transform: none;
+  justify-content: center;
+  padding: 15px 16px;
+  font-size: 16px;
+  border-radius: 18px;
+  background: #3a2c1a;
+}
+.phone body.pcoff .page {
+  padding-bottom: calc(var(--tab) + var(--sb) + 84px);
+}
+.phone .onair,
+.phone .desk.show ~ .onair {
+  top: auto;
+  left: 12px;
+  transform: none;
+  bottom: calc(var(--tab) + var(--sb) + 10px);
+  padding: 8px 14px;
+  font-size: 13px;
+}
+.phone .suggest {
+  top: calc(var(--st) + 8px);
+  max-width: calc(100vw - 20px);
+}
+.phone .suggest #sgText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.phone .suggest:not(.show) {
+  transform: translate(-50%, -300%);
+}
+.phone .toast:not(.show) {
+  transform: translateX(-50%) translateY(260px);
+}
+.phone .toast {
+  bottom: calc(var(--tab) + var(--sb) + 14px);
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  text-align: center;
+}
+
+/* sliders: the finger is followed by phone.js; a drag up or down still scrolls the page */
+.phone input[type='range'] {
+  pointer-events: none;
+}
+.phone .slider,
+.phone .lrow,
+.phone .duo > div,
+.phone .mx {
+  touch-action: pan-y;
+}
+
+/* media: player, then the library under it (the page scrolls, not a box inside it) */
+.phone .np {
+  grid-template-rows: auto;
+  gap: 14px;
+  padding: 16px;
+}
+.phone .np .artwrap {
+  height: min(66vw, 36vh);
+}
+.phone .np .art {
+  max-height: 100%;
+}
+.phone .np .art.wide {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+}
+.phone .np h2 {
+  font-size: 22px;
+}
+.phone .np .who {
+  font-size: 15px;
+}
+.phone .np .ctrl3 button {
+  padding: 13px 0;
+}
+.phone .np .ctrl3 svg {
+  width: 32px;
+  height: 32px;
+}
+.phone .np .slider > button {
+  width: 46px;
+  height: 46px;
+}
+.phone .np.lyrics .artwrap {
+  height: min(88vw, 44vh);
+}
+.phone .lyr-in p {
+  font-size: 21px;
+}
+.phone .sp-pane {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  scroll-margin-top: calc(var(--st) + 8px);
+  overflow: visible;
+}
+.phone .sp-body,
+.phone .sp-sound {
+  overflow: visible;
+  padding: 0;
+}
+.phone .sp-search input {
+  font-size: 17px;
+  padding: 13px 16px;
+}
+.phone .sp-tabs,
+.phone .set-tabs,
+.phone .ws-tabs {
+  display: flex;
+  overflow-x: auto;
+  touch-action: pan-x pan-y;
+  scrollbar-width: none;
+  flex: none;
+  margin: 0 -14px;
+  padding: 0 14px;
+  border-radius: 0;
+  background: none;
+  gap: 8px;
+}
+.phone :is(.sp-tabs, .set-tabs, .ws-tabs)::-webkit-scrollbar {
+  display: none;
+}
+.phone :is(.sp-tabs, .set-tabs, .ws-tabs) button {
+  flex: none;
+  padding: 10px 15px;
+  border-radius: 999px;
+  font-size: 14px;
+  background: var(--card2);
+}
+.phone :is(.sp-tabs, .set-tabs, .ws-tabs) button.sel {
+  background: rgba(124, 156, 255, 0.24);
+  color: #e3e9ff;
+  box-shadow: none;
+}
+.phone .sp-grid {
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+}
+.phone .sp-tile {
+  padding: 7px;
+}
+.phone .sp-row {
+  grid-template-columns: 46px minmax(0, 1fr) auto 44px;
+  gap: 10px;
+  padding: 7px 4px;
+}
+.phone .sp-hero {
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 14px;
+}
+.phone .sp-hero img,
+.phone .sp-hero .ph {
+  width: 96px;
+  height: 96px;
+}
+.phone .sp-hero h3 {
+  font-size: 20px;
+}
+.phone .sp-acts button {
+  padding: 11px 17px;
+}
+.phone .mx {
+  grid-template-columns: minmax(0, 7.4em) auto minmax(0, 1fr) 2.9em;
+}
+
+/* gaming: the doubles of the home page's buttons are left out */
+.phone .fps {
+  min-height: 250px;
+}
+.phone .fps canvas.spark {
+  min-height: 80px;
+  height: 80px;
+}
+.phone .fpsnum {
+  font-size: 104px;
+}
+.phone [data-page='game'] .section:has(.appGrid),
+.phone [data-page='game'] .section:has(.mic) {
+  display: none;
+}
+.phone [data-page='game'] .grid3 .btn {
+  padding: 14px 4px;
+  font-size: 13px;
+}
+.phone .fpsnum.idle ~ #fpsRow {
+  display: none;
+}
+.phone .temps {
+  gap: 10px;
+}
+.phone .temps .v {
+  font-size: 34px;
+}
+
+/* lights */
+.phone .bulbs {
+  display: contents;
+}
+.phone .bulb {
+  order: 1;
+  gap: 14px;
+  grid-template-rows: none;
+}
+.phone [data-page='lights'] .section {
+  gap: 12px;
+  order: 3;
+}
+.phone [data-page='lights'] .section:has(.scenes) {
+  order: 2;
+}
+.phone [data-page='lights'] .section:has(.sync) {
+  order: 4;
+}
+.phone .bulb .top2 {
+  gap: 13px;
+}
+.phone .bshape {
+  width: 50px;
+  height: 50px;
+}
+.phone .bulb h3 {
+  font-size: 19px;
+}
+.phone .bpct {
+  font-size: 25px;
+}
+.phone .bigsl {
+  --bh: 56px;
+}
+.phone .duo {
+  gap: 18px;
+}
+.phone .duo input[type='range'] {
+  height: 34px;
+}
+.phone .duo input::-webkit-slider-runnable-track {
+  height: 14px;
+}
+.phone .duo input::-webkit-slider-thumb {
+  width: 26px;
+  height: 26px;
+}
+.phone .lrow .k {
+  font-size: 14px;
+}
+.phone .sw {
+  width: 66px;
+  height: 38px;
+}
+.phone .sw::after {
+  width: 28px;
+  top: 5px;
+  left: 5px;
+}
+.phone .sw.on::after {
+  left: 33px;
+}
+.phone .set-pane .sw {
+  transform: none;
+}
+.phone .scenes {
+  grid-template-columns: 1fr 1fr;
+}
+.phone .scenes button {
+  padding: 12px 10px;
+  justify-content: flex-start;
+  padding-left: 14px;
+  font-size: 15px;
+}
+.phone .scenes button small {
+  display: block;
+  font-size: 12px;
+}
+.phone #gal {
+  --gc: 3;
+  grid-auto-rows: 58px;
+}
+.phone #gal button span {
+  font-size: 13px;
+}
+.phone .swatches {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 9px;
+}
+.phone .swatches button {
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 1;
+}
+.phone [data-page='lights'] .grid2 > .btn {
+  padding: 15px;
+  font-size: 15px;
+}
+.phone .seg.sync button {
+  padding: 13px 6px;
+  font-size: 14px;
+}
+.phone .seg.sm button {
+  padding: 11px 2px;
+  font-size: 13px;
+}
+.phone .sleeprow .btn {
+  padding: 12px 4px;
+  font-size: 14px;
+}
+.phone .sleeprow .k {
+  font-size: 14px;
+}
+.phone .auto b {
+  font-size: 16px;
+}
+.phone .waketime {
+  font-size: 17px;
+}
+
+/* weather: the sky stays put behind the scrolling cards */
+.phone .page[data-page='weather'] {
+  overflow: hidden auto;
+  padding-top: 0;
+}
+.phone #wpSky {
+  position: sticky;
+  inset: 0 auto auto auto;
+  height: var(--fullh);
+  margin: 0 calc(-1 * var(--side)) calc(-1 * var(--fullh) + var(--st) + 10px - var(--gap));
+}
+.phone .wx-l,
+.phone .wx-r {
+  gap: var(--gap);
+}
+.phone .wx-l {
+  grid-template-rows: auto;
+}
+.phone .wh {
+  padding: 16px 0 14px;
+}
+.phone .wh-c {
+  font-size: 27px;
+}
+.phone .wh-t {
+  font-size: 96px;
+}
+.phone .wh-d,
+.phone .wh-h {
+  font-size: 19px;
+}
+.phone .wh-y {
+  font-size: 14.5px;
+  margin-top: 2px;
+}
+.phone .w-hours {
+  padding: 13px 0 11px;
+}
+.phone .w-hours p {
+  font-size: 15.5px;
+  margin: 0 14px;
+  padding-bottom: 10px;
+}
+.phone .w-strip {
+  touch-action: pan-x pan-y;
+  padding-top: 10px;
+}
+.phone .w-strip div {
+  flex-basis: 54px;
+  font-size: 15px;
+}
+.phone .w-strip i {
+  font-size: 27px;
+}
+.phone .w-days {
+  padding: 13px 14px 4px;
+}
+.phone #wpDays {
+  grid-auto-rows: 48px;
+  margin-top: 8px;
+}
+.phone .wd {
+  font-size: 17px;
+}
+.phone .wx-r {
+  grid-template: none / 1fr 1fr;
+  grid-auto-rows: 172px;
+}
+.phone #wtSun {
+  grid-column: 1 / -1;
+}
+.phone #wtSun .w-arc {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  width: 62%;
+  height: calc(100% - 22px);
+}
+.phone .wt {
+  padding: 13px;
+}
+.phone .wt-v {
+  font-size: 33px;
+}
+.phone .wt-w {
+  font-size: 17px;
+}
+.phone .wt-f {
+  font-size: 13.5px;
+}
+.phone .wl {
+  font-size: 12px;
+}
+.phone .page[data-page='weather'] .wx-radar {
+  grid-column: 1 / -1;
+  height: 360px;
+  grid-row: span 2;
+  padding: 13px;
+}
+.phone .rd-ctl button {
+  width: 44px;
+  height: 44px;
+}
+.phone .rd-credit {
+  font-size: 9px;
+  right: 8px;
+  line-height: 1.2;
+}
+.phone .rd-bar {
+  bottom: 32px;
+}
+
+/* sheets: from the bottom edge, full width */
+.phone .modal {
+  padding: 0;
+  place-items: end stretch;
+  touch-action: pan-y;
+}
+.phone #modal {
+  place-items: center;
+  padding: 14px;
+}
+.phone .sheet,
+.phone .notes-box,
+.phone .mo-sheet {
+  width: auto;
+  max-width: none;
+  border-radius: 26px 26px 0 0;
+  border-width: 1px 0 0;
+  padding: 16px 14px calc(var(--sb) + 18px);
+  max-height: calc(var(--fullh) - var(--st) - 16px);
+}
+.phone .mo-sheet {
+  padding-top: 8px;
+}
+.phone .sh-head {
+  font-size: 21px;
+}
+.phone .sh-x {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+.phone .modal.show > .sheet {
+  animation: moin 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.phone .pw-when {
+  grid-template-columns: repeat(3, 1fr);
+}
+.phone .pw-now {
+  padding: 18px;
+}
+.phone .set-sheet {
+  height: calc(var(--fullh) - var(--st) - 40px);
+}
+.phone #setTabs [data-tab='standby'],
+.phone #setTabs [data-tab='tablet'] {
+  display: none;
+} /* things of the tablet's own screen */
+.phone .set-row {
+  flex-wrap: wrap;
+  padding: 13px 2px;
+}
+.phone .set-row > span {
+  flex: 1 1 58%;
+  font-size: 16px;
+}
+.phone .set-row small {
+  font-size: 13px;
+}
+.phone .set-seg {
+  flex: 1 1 100%;
+}
+.phone .set-seg button {
+  flex: 1;
+  padding: 11px 4px;
+  font-size: 14px;
+}
+.phone .set-row > .btn {
+  flex: 1 1 100%;
+  padding: 13px;
+}
+.phone .stk-pick,
+.phone .oa-apps {
+  justify-content: flex-start;
+  flex: 1 1 100%;
+}
+.phone .stk-pick button {
+  padding: 11px 14px;
+  font-size: 14px;
+}
+.phone #setScenes {
+  display: grid;
+  gap: 10px;
+}
+.phone .scn .try {
+  background: var(--card3);
+  border-radius: 999px;
+  padding: 9px 18px;
+}
+.phone .scn {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 8px 12px;
+  padding: 13px;
+}
+.phone .scn .sw2,
+.phone .scn b,
+.phone .scn .try {
+  grid-row: 1;
+}
+.phone .scn .try {
+  grid-column: 3;
+}
+.phone .scn b {
+  font-size: 17px;
+  align-self: center;
+}
+.phone .scn .lrow {
+  grid-column: 1 / -1;
+}
+.phone .set-search input {
+  font-size: 17px;
+  min-width: 0;
+}
+.phone .be-box {
+  max-height: calc(var(--fullh) - var(--st) - 16px);
+}
+.phone .be-row {
+  grid-template-columns: 92px minmax(0, 1fr) repeat(3, 42px);
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.phone .be-row [data-f='label'] {
+  grid-column: 1 / 3;
+}
+.phone .be-row [data-f='kind'],
+.phone .be-row .fixed {
+  grid-row: 2;
+}
+.phone .be-row [data-f='what'],
+.phone .be-row .fixed.ellip {
+  grid-row: 2;
+  grid-column: 2 / -1;
+}
+.phone .be-row input,
+.phone .be-row select {
+  font-size: 16px;
+}
+.phone .mo-pane .sp-sound,
+.phone .mo-pc {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+.phone .mo-pane .sp-sound > .section:last-child {
+  grid-column: 1;
+  grid-row: auto;
+}
+.phone .mo-kv {
+  grid-template-columns: 1fr 1fr;
+}
+.phone .mo-pcl canvas.spark {
+  height: 110px;
+}
+.phone .mo-l .top2 {
+  gap: 14px;
+}
+.phone .nt {
+  padding: 13px 0;
+}
+.phone .nt b {
+  font-size: 16px;
+}
+.phone .nt span.body {
+  font-size: 15px;
+}
+.phone .nt .h {
+  font-size: 13px;
+}
+.phone .sheet.wxs {
+  width: auto;
+  height: calc(var(--fullh) - var(--st) - 60px);
+  border-radius: 26px 26px 0 0;
+}
+.phone .ws-read {
+  display: grid;
+  gap: 2px;
+}
+.phone .ws-read b {
+  font-size: 36px;
+}
+.phone .ws-read span {
+  font-size: 15px;
+  white-space: normal;
+}
+.phone .ws-sum {
+  font-size: 15.5px;
+}
+.phone .ws-tabs button {
+  background: #263047;
+}
+.phone .ws-ic {
+  grid-template-columns: repeat(6, 1fr);
+  font-size: 24px;
+}
+.phone .ws-ic span:nth-child(even) {
+  display: none;
+}
+
+/* page overview */
+.phone .ovw {
+  padding: calc(var(--st) + 14px) 14px calc(var(--sb) + 14px);
+  overflow-y: auto;
+  align-content: start;
+}
+.phone .ovw-head {
+  flex-wrap: wrap;
+}
+.phone .ovw-head .sub {
+  order: 5;
+  flex: 1 1 100%;
+}
+.phone .ovw-grid {
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.phone .ovw-t {
+  min-height: 128px;
+  padding: 14px;
+}
+.phone .ovw-ed {
+  flex-wrap: wrap;
+}
+.phone .ovw-ed button {
+  flex: 1 1 40%;
+  padding: 11px 0;
+}
+
+/* sideways: the two halves of each page next to each other, scrolling together */
+@media (orientation: landscape) {
+  .phone {
+    --side: max(14px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+    --tab: 46px;
+  }
+  .phone .page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    align-content: start;
+  }
+  .phone .col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+    min-width: 0;
+  }
+  .phone .nav button {
+    flex-direction: row;
+    gap: 7px;
+    height: 38px;
+    font-size: 12px;
+  }
+  .phone .nav button svg {
+    width: 20px;
+    height: 20px;
+  }
+  .phone #wpSky {
+    grid-column: 1 / -1;
+  }
+  .phone .np .artwrap,
+  .phone .np.lyrics .artwrap {
+    height: 150px;
+  }
+  .phone .sheet,
+  .phone .notes-box,
+  .phone .mo-sheet,
+  .phone .sheet.wxs {
+    width: min(680px, 100vw);
+    justify-self: center;
+  }
+  .phone .ovw-grid {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+/* the phone's remote, and Settings > iPhone */
+html:not(.phone) #setTabs [data-tab='phone'],
+html:not(.phone) #remModal {
+  display: none !important;
+}
+.phone #phRem {
+  display: none;
+}
+.phone body.hasrem:not(.pcoff) #phRem {
+  display: grid;
+}
+.phone #phRem svg {
+  width: 21px;
+  height: 21px;
+}
+.phone #remModal {
+  inset: 0 0 auto 0;
+  height: var(--rh, 100%);
+  transform: translateY(var(--rt, 0px));
+}
+.phone .rem-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: calc(var(--rh, var(--fullh)) - var(--st) - 12px);
+  max-height: none;
+  padding: 12px 12px calc(var(--sb) + 12px);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.phone .rem-kb .rem-sheet {
+  padding-bottom: 8px;
+}
+.phone .rem-sheet > * {
+  flex: none;
+}
+.rem-st {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+  margin-left: 10px;
+}
+.rem-st.on {
+  color: var(--ok, #4cd08a);
+}
+.rem-type {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 17px;
+  padding: 13px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--card2);
+  color: var(--text, #e8eaf0);
+  user-select: text;
+  -webkit-user-select: text;
+}
+.phone .rem-sheet > .rem-pad {
+  flex: 1 1 0;
+}
+.rem-pad {
+  position: relative;
+  min-height: 90px;
+  border-radius: 22px;
+  background: #0d1017;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  display: grid;
+  place-items: center;
+  text-align: center;
+  touch-action: none;
+  overflow: hidden;
+}
+.rem-pad.on {
+  border-color: rgba(124, 156, 255, 0.55);
+}
+.rem-pad p {
+  margin: 0;
+  padding: 0 26px;
+  font-size: 14px;
+  line-height: 1.75;
+  color: #7d859a;
+  pointer-events: none;
+}
+.rem-pad p b {
+  color: #aab2c6;
+  font-weight: 600;
+}
+.rem-kb .rem-pad p {
+  display: none;
+}
+.rem-code {
+  display: none;
+  position: absolute;
+  inset: 0;
+  background: var(--card);
+  place-content: center;
+  gap: 10px;
+  padding: 20px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.rem-code.show {
+  display: grid;
+}
+.rem-code b {
+  font-size: 54px;
+  letter-spacing: 10px;
+  margin-left: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.rem-code button {
+  justify-self: center;
+  padding: 12px 22px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+.rem-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.rem-btns button {
+  height: 56px;
+  border-radius: 18px;
+  background: var(--card2);
+  font-size: 15px;
+  font-weight: 600;
+  touch-action: none;
+}
+.rem-kb .rem-btns button {
+  height: 44px;
+}
+.rem-keys {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 7px;
+}
+.rem-keys button {
+  height: 44px;
+  padding: 0;
+  border-radius: 13px;
+  background: var(--card2);
+  font-size: 13.5px;
+  font-weight: 600;
+  touch-action: manipulation;
+}
+.rem-kb .rem-keys {
+  display: flex;
+  overflow-x: auto;
+  touch-action: pan-x;
+  scrollbar-width: none;
+  margin: 0 -12px;
+  padding: 0 12px;
+}
+.rem-kb .rem-keys::-webkit-scrollbar {
+  display: none;
+}
+.rem-kb .rem-keys button {
+  flex: 0 0 58px;
+}
+.rem-btns button.hit,
+.rem-keys button.hit {
+  background: rgba(124, 156, 255, 0.34);
+}
+.ph-steps {
+  margin: 2px 0 0;
+  padding: 0 0 0 22px;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: #c3c8d5;
+  display: grid;
+  gap: 6px;
+}
+.ph-steps b {
+  color: #fff;
+  font-weight: 600;
+}
+.ph-h {
+  font-size: 17px;
+  font-weight: 650;
+  margin: 8px 0 0;
+}
+.ph-h:not(:first-child) {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.ph-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.ph-two.one {
+  grid-template-columns: 1fr;
+}
+.ph-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 138px 84px;
+  gap: 8px;
+  align-items: center;
+  padding: 5px 2px;
+}
+.ph-row > span {
+  font-size: 16px;
+  font-weight: 600;
+}
+.ph-row select {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 48px;
+  margin: 0;
+  padding: 0 6px;
+  border-radius: 15px;
+  border: 1px solid var(--line);
+  background: var(--card2);
+  color: var(--text, #e8eaf0);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+  text-align-last: center;
+}
+.ph-row option {
+  background: #171b24;
+  color: #e8eaf0;
+}
+.ph-two .btn {
+  padding: 14px 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+@media (orientation: landscape) {
+  .phone .rem-sheet {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    width: 100vw;
+    border-radius: 0;
+    height: var(--rh, var(--fullh));
+    padding: 8px var(--side) max(8px, var(--sb));
+  }
+  .phone .rem-sheet > .rem-pad {
+    grid-area: 1 / 1 / 5 / 2;
+  }
+  .phone .rem-sheet > :not(.rem-pad) {
+    grid-column: 2;
+  }
+  .rem-keys {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-content: start;
+    overflow-y: auto;
+  }
+  .rem-keys button {
+    height: 38px;
+  }
+  .rem-btns button {
+    height: 46px;
+  }
+}
