@@ -1,0 +1,5 @@
+* text=auto
+# the tablet runs these, so they need Linux line endings on every PC
+*.sh text eol=lf
+tablet/*.py text eol=lf
+yeelight.py text eol=lf
