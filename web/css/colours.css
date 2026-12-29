@@ -1,0 +1,116 @@
+/* Colour on details, each for a reason: heat in the graphs (heat() in controls.js), the album in the volume and the
+   song's progress, one colour for each page in the menu and for each power mode, and one per kind of shortcut. */
+:root {
+  --teal: #45b8a2;
+  --sky: #5aa9e6;
+  --coral: #f0785a;
+  --grape: #a08cf0;
+  --pop: 69, 184, 162; /* teal; the album's colour while music plays */
+}
+body.tint-off {
+  --pop: 69, 184, 162 !important;
+}
+
+/* the menu and the page overview */
+.nav button,
+.ovw-t {
+  --page: var(--accent);
+}
+.nav button[data-p='dash'],
+.ovw-t[data-ov='dash'] {
+  --page: var(--coral);
+}
+.nav button[data-p='media'],
+.ovw-t[data-ov='media'] {
+  --page: var(--teal);
+}
+.nav button[data-p='game'],
+.ovw-t[data-ov='game'] {
+  --page: var(--grape);
+}
+.nav button[data-p='weather'],
+.ovw-t[data-ov='weather'] {
+  --page: var(--sky);
+}
+.nav button.on svg,
+.ovw-t > svg,
+.phone .nav button.on,
+.phone body.tint-immersive .nav button.on {
+  color: var(--page);
+}
+html:not(.phone) .nav button.on {
+  background: color-mix(in srgb, var(--page) 20%, var(--card2));
+}
+
+/* sound and music */
+#volPill {
+  --lc: var(--pop);
+}
+#volPill .pi:not(.muted) {
+  color: rgb(var(--pop));
+}
+#npBar,
+#dnBar {
+  background: rgb(var(--pop));
+}
+.page[data-page='media'],
+.mo-sheet {
+  --fill: rgb(var(--pop));
+}
+
+/* network: down and up */
+.tile .net span:first-child > i {
+  color: var(--sky);
+}
+.tile .net span:last-child > i {
+  color: var(--coral);
+}
+
+/* shortcuts and system */
+.ib .sh.keys {
+  color: var(--sky);
+}
+.ib .sh.folder {
+  color: var(--accent);
+}
+.ib .sh.web {
+  color: var(--teal);
+}
+.ib .sh.program {
+  color: var(--grape);
+}
+.dashR .grid4.inline .btn[data-action='lock'] svg {
+  color: var(--accent);
+}
+.dashR .grid4.inline .btn[data-action='screenshot'] svg {
+  color: var(--sky);
+}
+#sleep svg {
+  color: var(--grape);
+}
+#powerBtn:not(.armed) svg {
+  color: var(--coral);
+}
+
+/* gaming */
+.power-modes button {
+  --mode: var(--sky);
+}
+.power-modes button[data-id='performance'] {
+  --mode: var(--coral);
+}
+.power-modes button[data-id='saving'] {
+  --mode: var(--teal);
+}
+.power-modes button[data-id='quiet'] {
+  --mode: var(--grape);
+}
+.power-modes button.sel {
+  background: color-mix(in srgb, var(--mode) 20%, var(--card2));
+}
+.power-modes button.sel svg {
+  color: var(--mode);
+}
+.game-stats .fps b {
+  color: var(--teal);
+}

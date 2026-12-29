@@ -119,7 +119,8 @@ function renderDash(s) {
   $('cpuLoad').textContent = Math.round(s.cpu.load);
   cls($('cpuLoad'), s.cpu.load, 75, 92);
   $('cpuClock').textContent = s.cpu.ghz ? s.cpu.ghz.toFixed(2) + ' GHz' : '';
-  spark($('cpuSpark'), hist.cpu, 100);
+  spark($('cpuSpark'), hist.cpu, 100, cpuHeat(s));
+  $('cpuTempD').style.color = cpuHeat(s);
 
   // GPU
   if (s.gpu) {
@@ -127,21 +128,21 @@ function renderDash(s) {
     cls($('gpuTemp').parentElement, s.gpu.temp, 75, 86);
     $('gpuLoad').textContent = s.gpu.load + '%';
     $('gpuPow').textContent = s.gpu.power != null ? s.gpu.power.toFixed(0) + ' W' : '';
-    spark($('gpuSpark'), hist.gpu, 100);
+    spark($('gpuSpark'), hist.gpu, 100, gpuHeat(s));
+    $('gpuTemp').nextElementSibling.style.color = gpuHeat(s);
   }
 
   // RAM
   const usedPct = (s.ram.used / s.ram.total) * 100;
   $('ramUsed').textContent = gb(s.ram.used);
   barTo($('ramBar'), usedPct);
-  $('ramBar').style.background =
-    usedPct > 90 ? 'var(--bad)' : usedPct > 80 ? 'var(--warn)' : '';
+  $('ramBar').style.background = ramHeat(s);
   $('ramTotal').textContent = `of ${gb(s.ram.total)} GB`;
 
   // Net / disk
   html($('netDown'), unit(rate(s.net.down)));
   html($('netUp'), unit(rate(s.net.up)));
-  spark($('netSpark'), hist.net, Math.max(...hist.net, 1024 * 1024));
+  spark($('netSpark'), hist.net, Math.max(...hist.net, 1024 * 1024), NET_COLOUR);
   $('diskFree').textContent = `C: ${Math.round(s.disk.free / 2 ** 30)} GB free`;
 
   html(

@@ -25,7 +25,7 @@ flowchart LR
 
 - **The PC's server** (`server.py`, `panel/`) knows everything about the PC and does what the buttons say. `server.py` only starts the real server as a second process, and starts it again if it crashes.
 - **The tablet's server** (`tablet/tablet_server.py`) serves the same page. It runs the lights and the weather itself, and passes everything else on to the PC. When the PC is off it says so, and the page shows what still works.
-- **The page** (`web/`) is plain HTML, CSS and JavaScript, without a framework or a build tool. The phone gets the same page with other styles (`phone.css`).
+- **The page** (`web/`) is plain HTML, CSS and JavaScript, without a framework or a build tool. The phone gets the same page with other styles (`phone.css`). `colours.css` says which detail has which colour.
 
 Without a tablet, every browser talks to the PC directly.
 

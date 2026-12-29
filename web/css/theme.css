@@ -38,8 +38,8 @@ body.pcoff .page:not([data-page='lights']) .card {
 .gate.show {
   display: grid;
 }
-/* Theme: plain grey surfaces without frames, and few colours. Amber is for lights and for what is on, orange and red
-   are warnings, a lamp's card has the lamp's colour, and the album tints the page while music plays. Targets are big
+/* Theme: plain grey surfaces without frames, with colour on details (colours.css). Amber is for lights and for what is
+   on, orange and red are warnings, a lamp's card has the lamp's colour, and the album tints the page while music plays. Targets are big
    enough for a screen about a metre away.
    Cheap to draw: no backdrop-filter, no animated gradients. */
 :root {

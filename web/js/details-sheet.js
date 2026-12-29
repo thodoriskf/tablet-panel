@@ -253,7 +253,10 @@ function moPc() {
       // scaleY, not height: no page re-layout every second
       const t = `scaleY(${(Math.max(v, 4) / 100).toFixed(2)})`,
         el = cores.children[i];
-      if (el.style.transform !== t) el.style.transform = t;
+      if (el.style.transform !== t) {
+        el.style.transform = t;
+        el.style.background = heat(v, 20, 95);
+      }
     });
   }
   const top = s.top || [],
@@ -268,5 +271,6 @@ function moPc() {
       )
       .join('') || '<span class="sub">…</span>',
   );
-  spark($('moSpark'), hist[k], k === 'net' ? Math.max(...hist.net, 1024 * 1024) : 100);
+  const colour = k === 'cpu' ? cpuHeat(s) : k === 'ram' ? ramHeat(s) : k === 'gpu' && s.gpu ? gpuHeat(s) : NET_COLOUR;
+  spark($('moSpark'), hist[k], k === 'net' ? Math.max(...hist.net, 1024 * 1024) : 100, colour);
 }

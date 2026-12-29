@@ -42,6 +42,26 @@ function spark(canvas, data, max, color = '#cfccc5') {
   c.fillStyle = g;
   c.fill();
 }
+// heat: teal when cool, amber when warm, coral when hot, with every step in between
+const HEAT = [
+  [69, 184, 162],
+  [242, 185, 80],
+  [240, 104, 74],
+];
+function heat(v, cool, hot) {
+  const f = Math.max(0, Math.min(1.999, ((v - cool) / (hot - cool)) * 2)),
+    from = HEAT[Math.floor(f)],
+    to = HEAT[Math.floor(f) + 1];
+  const mix = from.map((n, i) => Math.round(n + (to[i] - n) * (f % 1)));
+  return '#' + mix.map((n) => n.toString(16).padStart(2, '0')).join('');
+}
+const cpuHeat = (s) => {
+  const t = s.sensors && s.sensors.cpu_temp;
+  return t != null ? heat(t, 50, 92) : heat(s.cpu.load, 20, 95);
+};
+const gpuHeat = (s) => heat(s.gpu.temp, 45, 86);
+const ramHeat = (s) => heat((s.ram.used / s.ram.total) * 100, 35, 95);
+const NET_COLOUR = '#5aa9e6';
 const push = (k, v) => {
   hist[k].push(v);
   if (hist[k].length > N) hist[k].shift();

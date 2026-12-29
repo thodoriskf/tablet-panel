@@ -5,20 +5,24 @@ let btnList = [],
 const SVG = (d) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 function btnGlyph(b) {
+  const icon = (kind, d) => `<span class="sh ${kind}">${SVG(d)}</span>`;
   const w = String(b.what || '');
   if (b.kind === 'keys')
-    return SVG(
+    return icon(
+      'keys',
       '<rect x="2" y="6" width="20" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
     );
   if (b.kind === 'open' && /^https?:/i.test(w))
-    return SVG(
+    return icon(
+      'web',
       '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
     );
   if (b.kind === 'open')
-    return SVG(
+    return icon(
+      'folder',
       '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
     );
-  return SVG('<path d="M4 17l6-5-6-5M12 19h8"/>');
+  return icon('program', '<path d="M4 17l6-5-6-5M12 19h8"/>');
 }
 function renderButtons(list) {
   const sig = JSON.stringify(list);
@@ -29,7 +33,7 @@ function renderButtons(list) {
     list
       .map(
         (b) =>
-          `<button class="btn ib" data-action="button" data-i="${b.i}"><span class="sh">${btnGlyph(b)}</span><span>${esc(b.label)}</span></button>`,
+          `<button class="btn ib" data-action="button" data-i="${b.i}">${btnGlyph(b)}<span>${esc(b.label)}</span></button>`,
       )
       .join('') || '<span class="sub">No shortcuts yet: tap Edit</span>';
 }

@@ -109,5 +109,16 @@ function setAmb(v) {
   if (setAmb.v !== v) {
     setAmb.v = v;
     document.body.style.setProperty('--amb', v);
+    document.body.style.setProperty('--pop', lively(v));
   }
+}
+// the album's colour, bright enough for a bar or a slider; '' (the normal colour) for grey covers
+function lively(v) {
+  const rgb = v ? v.split(',').map(Number) : [0],
+    hi = Math.max(...rgb),
+    lo = Math.min(...rgb);
+  if (hi < 24 || (hi - lo) / hi < 0.18) return '';
+  const light = Math.max(1, 215 / hi),
+    strong = Math.max(1, (0.5 * hi) / (hi - lo));
+  return rgb.map((n) => Math.round(Math.max(0, hi - (hi - n) * strong) * light)).join(', ');
 }
