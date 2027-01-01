@@ -1,0 +1,11 @@
+/* Barlow Semi Condensed (Latin letters only) for the clock and the big numbers: see THIRD-PARTY-NOTICES.md */
+@font-face {
+  font-family: 'Barlow Semi Condensed';
+  font-weight: 300;
+  src: url('../fonts/barlow-semi-condensed-300.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Barlow Semi Condensed';
+  font-weight: 600;
+  src: url('../fonts/barlow-semi-condensed-600.woff2') format('woff2');
+}

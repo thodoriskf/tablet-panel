@@ -1,0 +1,460 @@
+/* The small Lights window on the PC. It has its own styles: it never loads the panel's. */
+:root {
+  --bg: #171715;
+  --field: #242422;
+  --selected: #3a3936;
+  --text: #f1efec;
+  --muted: #a3a09a;
+  --dim: #6f6c67;
+  --accent: #f2b950;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+html,
+body {
+  height: 100%;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  background: var(--bg);
+  color: var(--text);
+  font:
+    600 14px/1.2 'Barlow Semi Condensed',
+    'Segoe UI',
+    sans-serif;
+  letter-spacing: 0.01em;
+  user-select: none;
+  overflow: hidden auto;
+}
+button {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+svg {
+  display: block;
+}
+/* the key that does the same as the button it is on */
+kbd {
+  font: inherit;
+  font-size: 11px;
+  line-height: 15px;
+  min-width: 15px;
+  text-align: center;
+  border-radius: 4px;
+  color: rgba(255, 255, 255, 0.88);
+  background: rgba(12, 12, 10, 0.5);
+}
+
+/* the room */
+#room {
+  position: relative;
+  height: 138px;
+  overflow: hidden;
+}
+#room > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#room .glow {
+  transition: opacity 0.35s;
+}
+#room button {
+  position: absolute;
+  border-radius: 10px;
+}
+#ceilingButton {
+  left: 116px;
+  top: 0;
+  width: 92px;
+  height: 40px;
+}
+#lampButton {
+  right: 42px;
+  top: 48px;
+  width: 62px;
+  height: 66px;
+}
+#allButton {
+  right: 10px;
+  top: 9px;
+  padding: 5px 9px;
+  font-size: 13px;
+  background: rgba(20, 20, 18, 0.55);
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+#allButton:hover {
+  background: rgba(20, 20, 18, 0.85);
+}
+
+main {
+  padding: 12px 16px 14px;
+  display: grid;
+  gap: 14px;
+}
+
+/* one line per light: switch, name, brightness, percent, colour. The lines share their columns, so the longest name
+   decides where all the sliders start. --light is the colour that a light shows now */
+#lights {
+  display: grid;
+  grid-template-columns: 22px minmax(54px, max-content) minmax(0, 1fr) 42px 24px;
+  gap: 9px;
+  padding-right: 3px;
+}
+.light {
+  --light: 207, 204, 197;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+#lights p {
+  grid-column: 1 / -1;
+  color: var(--muted);
+}
+.light.away {
+  opacity: 0.45;
+}
+.light .name {
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.light .switch {
+  width: 22px;
+  height: 30px;
+  display: grid;
+  place-items: center start;
+  color: var(--dim);
+  border-radius: 7px;
+}
+.light .switch svg {
+  width: 18px;
+  height: 18px;
+}
+.light .switch:hover {
+  filter: brightness(1.3);
+}
+.light.on .switch {
+  color: rgb(var(--light));
+}
+.light .percent {
+  font-size: 19px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.light:not(.on) .percent {
+  color: var(--dim);
+  font-size: 14px;
+}
+.light .dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgb(var(--light));
+  box-shadow:
+    inset 0 0 0 2px rgba(0, 0, 0, 0.25),
+    0 0 0 2px var(--bg),
+    0 0 0 3px rgba(255, 255, 255, 0.22);
+}
+.light .dot[aria-expanded='true'] {
+  box-shadow:
+    inset 0 0 0 2px rgba(0, 0, 0, 0.25),
+    0 0 0 2px var(--bg),
+    0 0 0 4px var(--text);
+}
+.light:not(.on) .dot {
+  opacity: 0.35;
+}
+.light .dot:disabled {
+  cursor: default;
+}
+/* in place of the slider while a sync moves the light */
+.light .follows {
+  height: 30px;
+  border-radius: 7px;
+  background: linear-gradient(90deg, rgba(var(--light), 0.5), rgba(var(--light), 0.16));
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 13px;
+}
+
+/* sliders: --track is what the bar looks like */
+input[type='range'] {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 30px;
+  background: none;
+  cursor: pointer;
+}
+input[type='range']::-webkit-slider-runnable-track {
+  height: 30px;
+  border-radius: 7px;
+  background: var(--track);
+}
+input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 5px;
+  height: 22px;
+  margin-top: 4px;
+  border-radius: 3px;
+  background: #fff;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.22);
+}
+.brightness {
+  --track: linear-gradient(
+    to right,
+    rgb(var(--light)) var(--filled),
+    rgba(var(--light), 0.17) var(--filled)
+  );
+}
+.light:not(.on) .brightness {
+  --track: var(--field);
+}
+.light:not(.on) .brightness::-webkit-slider-thumb {
+  opacity: 0;
+}
+
+/* the colour of one light. Exactly as tall as the scenes it replaces, so the window keeps its size */
+#colour {
+  height: 162px;
+  display: grid;
+  grid-template-columns: 53px minmax(0, 1fr);
+  grid-template-rows: 26px 32px 32px 32px;
+  align-content: space-between;
+  align-items: center;
+  gap: 0 9px;
+  color: var(--muted);
+}
+#colour header {
+  grid-column: 1 / 3;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--text);
+  font-size: 15px;
+}
+#colour header button {
+  margin-left: auto;
+  color: var(--accent);
+  font-size: 14px;
+}
+#colour label {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 14px;
+}
+#colour input[type='checkbox'] {
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 4px;
+  border: 1.5px solid var(--dim);
+  cursor: pointer;
+}
+#colour input[type='checkbox']:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 2.5px var(--bg);
+}
+#colour input[type='range']::-webkit-slider-thumb {
+  width: 7px;
+}
+#colour .white {
+  --track: linear-gradient(to right, #ff8a1f, #ffc98a 35%, #fff3e2 65%, #d9e6ff);
+}
+#colour .hue {
+  --track: linear-gradient(
+    to right,
+    #f33,
+    #fb0 14%,
+    #ee2 20%,
+    #3c4 35%,
+    #1cd 50%,
+    #33f 66%,
+    #c3f 80%,
+    #f39 92%,
+    #f33
+  );
+}
+#colour .swatches {
+  grid-column: 2;
+  display: flex;
+  justify-content: space-between;
+}
+#colour .swatches button {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+}
+#colour .swatches button:hover {
+  filter: brightness(1.15);
+}
+
+/* scenes */
+.pictures {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 66px;
+}
+.pictures.small {
+  grid-template-columns: repeat(6, 1fr);
+  grid-auto-rows: 42px;
+  margin-top: 6px;
+}
+.pictures button {
+  position: relative;
+  border-radius: 7px;
+  background-size: cover;
+  background-position: 50% 62%;
+  overflow: hidden;
+}
+.pictures button:hover {
+  filter: brightness(1.14);
+}
+.pictures button.selected::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 7px;
+  box-shadow: inset 0 0 0 2.5px #fff;
+}
+.pictures span {
+  position: absolute;
+  left: 7px;
+  bottom: 5px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+.pictures.small span {
+  left: 5px;
+  bottom: 3px;
+  font-size: 12px;
+}
+.pictures kbd {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+}
+
+/* a label and its choices */
+.rows {
+  display: grid;
+  gap: 8px;
+}
+#pcRows {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 13px;
+}
+.row {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr);
+  align-items: center;
+}
+.row > span {
+  color: var(--muted);
+}
+.choices {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--field);
+}
+.choices button {
+  flex: 1 1 auto;
+  height: 27px;
+  padding: 0 7px;
+  border-radius: 6px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.choices button:hover {
+  color: var(--text);
+}
+.choices button.selected {
+  background: var(--selected);
+  color: #fff;
+}
+.choices svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+.choices button.selected svg {
+  color: var(--icon, var(--accent));
+}
+/* buttons that do something, instead of a choice between them */
+.choices.separate {
+  background: none;
+  padding: 0;
+  gap: 6px;
+}
+.choices.separate > * {
+  flex: 1;
+  height: 33px;
+  line-height: 33px;
+  border-radius: 8px;
+  background: var(--field);
+}
+.choices.separate button:hover {
+  background: var(--selected);
+}
+.choices.separate .time-left {
+  padding: 0 8px;
+}
+.choices.separate .cancel {
+  flex: 0 0 84px;
+}
+/* four long names: a little less space around them */
+#power button {
+  font-size: 12.5px;
+  letter-spacing: 0;
+  padding: 0 5px;
+  gap: 4px;
+}
+#power svg {
+  width: 14px;
+  height: 14px;
+}
+#note {
+  color: var(--muted);
+  font-size: 13px;
+}
+#note:empty {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

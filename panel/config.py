@@ -12,7 +12,10 @@ CFG_PATH = BASE / "config.json"
 NO_WINDOW = 0x08000000  # CREATE_NO_WINDOW
 
 logging.basicConfig(
-    filename=BASE / "panel.log", level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s"
+    filename=BASE / "panel.log",
+    encoding="utf-8",  # Windows' own messages are in the language of the PC
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(message)s",
 )
 log = logging.getLogger("panel")
 

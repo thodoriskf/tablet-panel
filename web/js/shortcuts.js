@@ -2,8 +2,6 @@
 let btnList = [],
   btnSig = '';
 // a small icon per shortcut: keyboard combo / folder / web link / program
-const SVG = (d) =>
-  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 function btnGlyph(b) {
   const icon = (kind, d) => `<span class="sh ${kind}">${SVG(d)}</span>`;
   const w = String(b.what || '');

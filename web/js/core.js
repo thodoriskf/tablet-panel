@@ -9,6 +9,17 @@ const barTo = (el, pct) => {
   const t = `translateX(${(Math.max(0, Math.min(100, +pct || 0)) - 100).toFixed(1)}%)`;
   if (el.style.transform !== t) el.style.transform = t;
 };
+// a line icon from its paths
+const SVG = (d) =>
+  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+// writes that change nothing still cost the tablet a layout + repaint: skip them
+const htmlLast = new WeakMap();
+const html = (el, s) => {
+  if (htmlLast.get(el) !== s) {
+    htmlLast.set(el, s);
+    el.innerHTML = s;
+  }
+};
 
 const qs = new URLSearchParams(location.search);
 

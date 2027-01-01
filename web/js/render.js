@@ -1,11 +1,4 @@
-// writes that change nothing still cost the tablet a layout + repaint: skip them
-const htmlLast = new WeakMap();
-const html = (el, s) => {
-  if (htmlLast.get(el) !== s) {
-    htmlLast.set(el, s);
-    el.innerHTML = s;
-  }
-};
+// html() in core.js skips markup that hasn't changed. This does the same for plain text
 {
   const d = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
   Object.defineProperty(Node.prototype, 'textContent', {

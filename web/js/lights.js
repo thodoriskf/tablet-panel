@@ -1,17 +1,4 @@
 // Lights
-const BULB_SVG =
-  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>';
-const COLORS = [
-  '#ff2a2a',
-  '#ff7a00',
-  '#ffd400',
-  '#3ddc52',
-  '#00c8ff',
-  '#2a5bff',
-  '#8a2be2',
-  '#ff3fa4',
-];
-const hex2int = (h) => parseInt(h.slice(1), 16);
 $('allColors').innerHTML = COLORS.map(
   (c) =>
     `<button data-action="light.rgb" data-ip="all" data-rgb="${hex2int(c)}" style="background:${c}" aria-label="${c}"></button>`,
@@ -28,32 +15,6 @@ const allBrSt = slider(
 const bulbSt = {}; // ip -> {bright, ct, hue} slider states
 const lightHold = {}; // ip -> what was just asked of it (see holdLight)
 const kPct = (k) => ((k - 1700) / (6500 - 1700)) * 100;
-const hsvInt = (h) => {
-  const f = (n) => {
-    const k = (n + h / 60) % 6;
-    return Math.round(255 * (1 - Math.max(0, Math.min(k, 4 - k, 1))));
-  };
-  return (f(5) << 16) | (f(3) << 8) | f(1);
-};
-function rgbHue(v) {
-  const r = ((v >> 16) & 255) / 255,
-    g = ((v >> 8) & 255) / 255,
-    b = (v & 255) / 255,
-    mx = Math.max(r, g, b),
-    mn = Math.min(r, g, b),
-    d = mx - mn;
-  if (d < 0.08) return null;
-  const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
-  return Math.round((h * 60 + 360) % 360);
-}
-function kelvinRgb(k) {
-  // approximate colour of white light, for the card tint
-  const t = k / 100;
-  const r = t <= 66 ? 255 : 329.7 * Math.pow(t - 60, -0.1332);
-  const g = t <= 66 ? 99.47 * Math.log(t) - 161.1 : 288.1 * Math.pow(t - 60, -0.0755);
-  const b = t >= 66 ? 255 : t <= 19 ? 0 : 138.5 * Math.log(t - 10) - 305;
-  return [r, g, b].map((x) => Math.round(Math.max(0, Math.min(255, x))));
-}
 function hueSlider(el, ip, pctEl) {
   const st = slider(el, 'light.rgb', 'rgb', 350, () => {}, { ip });
   el.addEventListener('input', () => {
@@ -64,13 +25,7 @@ function hueSlider(el, ip, pctEl) {
   return st;
 }
 
-// scenes show at once (same values as SCENES in yeelight.py), and the sliders stop waiting out their 3 s guard
-const SCENE_VALUES = {
-  bright: [100, 5000],
-  relax: [60, 2700],
-  movie: [15, 2200],
-  night: [1, 1700],
-};
+// scenes show at once, and the sliders stop waiting out their 3 s guard
 function applyScene(name) {
   const v = ((autoSt && autoSt.scenes) || SCENE_VALUES)[name]; // Settings can override the defaults
   if (!v) return;
@@ -207,11 +162,7 @@ function renderLights(list) {
     else if (hold) b = { ...b, on: hold.on };
     card.classList.toggle('off', !b.on);
     card.querySelector('.sw').classList.toggle('on', !!b.on);
-    const lc =
-      b.mode === 1
-        ? [(b.rgb >> 16) & 255, (b.rgb >> 8) & 255, b.rgb & 255]
-        : kelvinRgb(b.ct || 2700);
-    card.style.setProperty('--lc', lc.join(', '));
+    card.style.setProperty('--lc', lightRgb(b).join(', '));
     // glow follows brightness
     card.style.setProperty('--lb', b.on ? (0.3 + ((b.bright || 0) / 100) * 0.7).toFixed(2) : 0);
     card.classList.toggle('lit', !!b.on);

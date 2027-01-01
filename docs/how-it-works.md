@@ -15,6 +15,7 @@ flowchart LR
     T["tablet_server.py<br>port 8080"]
   end
   B1[Tablet's browser] --> T
+  W[Lights window] --> S
   B2[Phone] --> T
   T --> S
   S --- H
@@ -34,6 +35,8 @@ Without a tablet, every browser talks to the PC directly.
 1. The page asks for `/api/stats` once a second, and says which page is open.
 2. `panel/sampler.py` collects the numbers once a second, but only while a screen is watching, and it skips most of what the open page doesn't show. If one source fails, its last value stays, the others go on, and the log says it once.
 3. `/api/events` is a line that stays open. When something important changes (a new song, a notification, the microphone), the server sends a short message and the page asks for the news at once.
+
+**The music bars** on the standby screen have their own line, `/api/viz`. `panel/visualizer.py` listens to what the PC plays, about 47 times a second, and sends the height of each bar. Only the newest 10 milliseconds of sound count fully, so the bars don't come late. The page moves the bars towards the newest heights by the clock, not by the frame, so a slow device doesn't fall behind the music.
 
 Slow things, like the weather or the list of apps with sound, are read in the background (`Cached` in `panel/config.py`), so no request waits for them.
 
@@ -58,6 +61,14 @@ A tap sends `POST /api/action/<name>` with a little JSON. `panel/actions.py` lis
 - When a lamp stops answering, the panel searches the network for it. Only the lamp with the right token can give a readable answer, so it is found again when the router gave it a new address. The address in `config.json` stays as it is, because it is also the lamp's name in the settings.
 - Screen sync and music sync run on the PC. When they stop, each lamp goes back to how it was.
 
+## The Lights window
+
+`lights_window.pyw` opens Microsoft Edge without its bars, with a profile of its own, and shows `/lights` from the PC's server. It finds an open window by its title, so the key can bring it to the front or close it.
+
+- `web/lights-window.html` is a small page of its own. It shares the fonts, the scene pictures and the light colours with the panel (`scene-pictures.js`, `light-tools.js`, `power-mode-icons.js`).
+- `panel/lights_window.py` decides who does the work. With a tablet, the lights belong to the tablet, because the sleep fade and the warmer evening light run there. So light commands go to the tablet, and the PC does them itself when the tablet can't be reached. Sync, sound output and power mode are always the PC's.
+- The page shows a change at once and sends it after. While you drag, it sends small steps over the fast connection, and the final value at the end.
+
 ## With the PC off
 
 The tablet remembers the PC's buttons and settings, so the page looks the same. Lights and weather work, and the tablet can wake the PC over the network.
@@ -66,7 +77,7 @@ A phone that opened the panel from the PC moves to the tablet's address as soon 
 
 ## The page as one file
 
-The tablet keeps a copy of the page for when the PC is off, so the page is always sent as one file. `webpage.py` puts the styles, fonts and scripts from `web/` into `index.html`, in the order they are listed there. All scripts end up in one function, so they share their names and none of them is global.
+The tablet keeps a copy of the page for when the PC is off, so the page is always sent as one file. `webpage.py` puts the styles, fonts and scripts from `web/` into `index.html`, in the order they are listed there. It does the same for the Lights window. All scripts end up in one function, so they share their names and none of them is global.
 
 The PC's own browser gets the files as they are now. Other devices get `tablet/index.html`, if there is one. An open page reloads itself when it sees a new version.
 
@@ -75,6 +86,7 @@ The PC's own browser gets the files as they are now. Other devices get `tablet/i
 - Every request for data and every action needs the key, in the `X-Token` header or as `?t=` in the address. Only the tablet's own browser may talk to the tablet's server without it.
 - Both servers only answer devices with a home network address.
 - **Remote** needs more than the key: the PC asks on its own screen whether to allow the phone.
+- The Lights window gets the key inside its page, so nothing has to be typed. That is why `/lights` is only given to a browser on the PC itself, under the PC's own address, and no other website can show it or read it.
 - The setup pages for Spotify and Discord work only in the PC's own browser. Discord's secret is never shown again and never written to the log.
 
 ## Adding something

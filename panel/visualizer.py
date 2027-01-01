@@ -10,10 +10,11 @@ from panel.config import log
 
 class Viz:
     """While a panel watches /api/viz, capture what the speakers play (WASAPI loopback, `soundcard`) and boil it
-    down to BANDS log-spaced levels (40 Hz..16 kHz, 0..255) about 23 times a second. Nothing is captured when
+    down to BANDS log-spaced levels (40 Hz..16 kHz, 0..255) about 47 times a second. Nothing is captured when
     nobody watches, and no audio is kept: each frame is just 24 numbers."""
 
     BANDS, RATE, BLOCK, FFT = 24, 48000, 1024, 2048
+    TAIL = 512  # see _window
 
     def __init__(self):
         self.cond = threading.Condition()
@@ -36,6 +37,15 @@ class Viz:
             self.cond.wait_for(lambda: self.seq != seq, timeout)
             return self.seq, self.frame
 
+    def _window(self):
+        """How much each sample counts in a spectrum: most weight on the last ~10 ms. The usual symmetric window
+        has its peak in the middle, so the bars would come 21 ms after the sound."""
+        import numpy as np
+
+        rise = np.hanning(2 * (self.FFT - self.TAIL))[: self.FFT - self.TAIL]
+        fall = np.hanning(2 * self.TAIL)[self.TAIL :]
+        return np.concatenate((rise, fall)).astype(np.float32)
+
     def _run(self):
         import numpy as np
 
@@ -53,14 +63,14 @@ class Viz:
 
         warnings.filterwarnings("ignore", message=".*data discontinuity.*")
         n = self.FFT
-        win = np.hanning(n).astype(np.float32)
+        win = self._window()
         freqs = np.fft.rfftfreq(n, 1 / self.RATE)
         edges = np.geomspace(40, 16000, self.BANDS + 1)
         lo = np.searchsorted(freqs, edges[:-1])
         hi = np.maximum(np.searchsorted(freqs, edges[1:]), lo + 1)
         tilt = np.linspace(1.0, 4.0, self.BANDS).astype(np.float32)  # highs carry less energy: lift them
         buf = np.zeros(n, np.float32)
-        ref, tick = 8.0, 0
+        ref = 8.0
         log.info("visualizer: capture on")
         while self.viewers > 0:
             try:
@@ -72,13 +82,10 @@ class Viz:
                         d = rec.record(numframes=self.BLOCK)  # ~21 ms of sound
                         m = d.mean(axis=1).astype(np.float32)[-n:]
                         buf = np.concatenate((buf[len(m) :], m))
-                        tick += 1
-                        if tick % 2:
-                            continue  # every other block: ~23 frames a second
                         spec = np.abs(np.fft.rfft(buf * win))
                         bands = np.array([spec[a:b].mean() for a, b in zip(lo, hi)], np.float32) * tilt
                         peak = float(bands.max())
-                        ref = max(peak, ref * 0.996, 8.0)  # follows loud parts, relaxes over seconds
+                        ref = max(peak, ref * 0.998, 8.0)  # follows loud parts, relaxes over seconds
                         lvl = np.clip((20 * np.log10(np.maximum(bands, 1e-6) / ref) + 42) / 42, 0, 1)
                         with self.cond:
                             self.frame = bytes((lvl * 255).astype(np.uint8))

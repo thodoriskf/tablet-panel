@@ -389,6 +389,8 @@ def wake_pc():
 
 class Handler(BaseHTTPRequestHandler):
     server_version = "TabletPanel"
+    # send small messages, like the music bars, at once: by default they wait for the answer to the one before
+    disable_nagle_algorithm = True
     timeout = 60  # drop connections that say nothing: other devices can open them now
     OPEN = (
         "/",
@@ -496,6 +498,8 @@ class Handler(BaseHTTPRequestHandler):
             if isinstance(out, dict):
                 out["ui"] = int(INDEX.stat().st_mtime)
             return self._send(200, out)
+        if u.path == "/api/lights":  # only the lights, for the Lights window on the PC
+            return self._send(200, {"lights": LIGHTS.get(), "lights_auto": LIGHTS.auto_state()})
         if u.path == "/api/photo":
             return self._photo(u)
         if u.path == "/api/appicon":  # app icons: kept here too, so the buttons keep them while the PC sleeps
@@ -533,8 +537,8 @@ class Handler(BaseHTTPRequestHandler):
         return self._send(404, {"error": "not found"})
 
     def _events(self, path="/api/events"):
-        """A PC stream (server-sent events: changes, the visualizer's spectrum, or Discord), passed through line by
-        line. PC off: 503, and the page simply polls instead (or shows no visualizer)."""
+        """A PC stream (server-sent events: changes, the visualizer's spectrum, or Discord), passed through message by
+        message. PC off: 503, and the page simply polls instead (or shows no visualizer)."""
         if time.time() < PCS.down_until:
             return self._send(503, {"error": "PC offline"})
         req = urllib.request.Request(PC["url"] + path, headers={"X-Token": PC["token"]})
@@ -547,13 +551,15 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Type", "text/event-stream")
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
+            message = b""
             while True:
                 line = up.readline()
                 if not line:
                     break
-                self.wfile.write(line)
-                if line == b"\n":
-                    self.wfile.flush()
+                message += line
+                if line == b"\n":  # the end of a message: send it in one piece, or its parts arrive apart
+                    self.wfile.write(message)
+                    message = b""
         except OSError:
             pass
         finally:

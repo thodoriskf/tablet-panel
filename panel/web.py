@@ -8,6 +8,7 @@ import re
 import secrets
 import threading
 import time
+from functools import partial
 from html import escape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, quote, urlparse
@@ -20,6 +21,7 @@ from panel.config import BASE, CFG, log, save_config
 from panel.discord import DISCORD
 from panel.display import SHOTS
 from panel.events import EVENTS
+from panel.lights_window import LightsWindow
 from panel.lyrics import LYRICS
 from panel.media import NOW
 from panel.net import panel_url, pc_mac
@@ -35,6 +37,7 @@ from panel.visualizer import VIZ
 
 LAYOUT = {}  # what each screen last said about its size and overflowing cards
 TABLET = {"url": ""}  # where the tablet's own server is; it says so with every request
+LIGHTS_WINDOW = LightsWindow(TABLET)
 
 try:
     PC_MAC = pc_mac()
@@ -74,6 +77,8 @@ def _static():
 
 class Handler(BaseHTTPRequestHandler):
     server_version = "TabletPanel"
+    # send small messages, like the music bars, at once: by default they wait for the answer to the one before
+    disable_nagle_algorithm = True
 
     def log_message(self, fmt, *args):
         pass
@@ -89,7 +94,7 @@ class Handler(BaseHTTPRequestHandler):
         tok = self.headers.get("X-Token") or self._q().get("t", [""])[0]
         return hmac.compare_digest(tok.encode(), CFG["token"].encode())
 
-    def _send(self, code, body, ctype="application/json", cache="no-store"):
+    def _send(self, code, body, ctype="application/json", cache="no-store", headers=None):
         if ctype == "application/json" and not isinstance(body, bytes):
             body = json.dumps(body)
         data = body if isinstance(body, bytes) else body.encode()
@@ -100,6 +105,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", cache)
         self.send_header("X-Content-Type-Options", "nosniff")
+        for name, value in (headers or {}).items():
+            self.send_header(name, value)
         self.end_headers()
         self.wfile.write(data)
 
@@ -119,6 +126,8 @@ class Handler(BaseHTTPRequestHandler):
             if not self._on_this_pc():
                 return self._send(403, {"error": "open /connect on the laptop itself"})
             return self._send(200, connect_page(panel_url()), "text/html")
+        if path == "/lights":
+            return self._lights_window()
         if path.startswith("/spotify"):
             return self._spotify_setup(path)
         if path == "/discord":
@@ -137,6 +146,21 @@ class Handler(BaseHTTPRequestHandler):
         if published.exists() and not self._on_this_pc():
             return self._send(200, published.read_bytes(), "text/html")
         return self._send(200, webpage.build(), "text/html")
+
+    def _lights_window(self):
+        """The page of the small Lights window. The key is put in here, so it is in no shortcut and no address.
+        That is why only this PC's own browser gets the page, and never inside another page."""
+        if not self._is_own_page():
+            url = f"http://127.0.0.1:{CFG['port']}/lights"
+            return self._send(403, {"error": f"open this on the PC itself: {url}"})
+        page = webpage.build("lights-window.html").replace("{{KEY}}", escape(CFG["token"]))
+        only_here = {"X-Frame-Options": "DENY", "Cross-Origin-Resource-Policy": "same-origin"}
+        return self._send(200, page, "text/html", headers=only_here)
+
+    def _lights_window_state(self):
+        if not self._is_own_page():
+            return self._send(403, {"error": "forbidden"})
+        return self._send(200, LIGHTS_WINDOW.state())
 
     def _stats(self):
         port = self.headers.get("X-Tablet-Port") or ""
@@ -407,6 +431,7 @@ class Handler(BaseHTTPRequestHandler):
 
     API = {
         "/api/stats": _stats,
+        "/api/lights-window": _lights_window_state,
         "/api/events": _events,
         "/api/viz": _viz,
         "/api/tabletfile": _tablet_file,
@@ -439,10 +464,13 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as e:
                 log.warning("send to PC failed: %r", e)
                 return self._send(500, "That did not work", "text/plain")
-        if not path.startswith("/api/action/"):
-            return self._send(404, {"error": "not found"})
         name = path.rsplit("/", 1)[1]
-        fn = ACTIONS.get(name)
+        if path.startswith("/api/lights-window/") and self._is_own_page():
+            fn = partial(LIGHTS_WINDOW.do, name)
+        elif path.startswith("/api/action/"):
+            fn = ACTIONS.get(name)
+        else:
+            return self._send(404, {"error": "not found"})
         if not fn:
             return self._send(404, {"error": f"unknown action {name}"})
         length = min(int(self.headers.get("Content-Length") or 0), 4096)

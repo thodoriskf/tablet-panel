@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <!-- lights_window.pyw finds the window by this exact title -->
+    <title>Lights</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#171715" />
+    <!-- filled in by panel/web.py -->
+    <meta name="panel-key" content="{{KEY}}" />
+    <link rel="icon" href="img/lights.svg" />
+    <link rel="stylesheet" href="css/fonts.css" />
+    <link rel="stylesheet" href="css/lights-window.css" />
+  </head>
+  <body>
+    <!-- a drawn room, lit by what the lights are really doing -->
+    <div id="room">
+      <svg viewBox="0 0 420 138" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+        <defs>
+          <radialGradient id="ceilingLight" cx="162" cy="16" r="215" gradientUnits="userSpaceOnUse">
+            <stop offset="0" />
+            <stop offset=".34" />
+            <stop offset="1" stop-opacity="0" />
+          </radialGradient>
+          <radialGradient id="lampLight" cx="347" cy="74" r="128" gradientUnits="userSpaceOnUse">
+            <stop offset="0" />
+            <stop offset=".3" />
+            <stop offset="1" stop-opacity="0" />
+          </radialGradient>
+          <linearGradient id="picture" x2="1" y2="1">
+            <stop stop-color="#ffb46b" />
+            <stop offset=".5" stop-color="#ff5f9e" />
+            <stop offset="1" stop-color="#5d6bff" />
+          </linearGradient>
+        </defs>
+        <rect width="420" height="138" fill="#1e1d1b" />
+        <rect id="ceilingGlow" class="glow" width="420" height="138" fill="url(#ceilingLight)" />
+        <rect id="lampGlow" class="glow" width="420" height="138" fill="url(#lampLight)" />
+        <!-- a picture and a shelf on the wall -->
+        <g fill="#100f0e" opacity=".5">
+          <path d="M36 18h34v26H36zM40 22v18h26V22z" fill-rule="evenodd" />
+          <path d="M42 38l8-10 6 7 3-3 5 6z" />
+          <path
+            d="M26 88h66v4H26zM33 68h7v20h-7zM42 64h5v24h-5zM49 70h8v18h-8zM62 72l7-2 5 17-7 2z"
+          />
+        </g>
+        <!-- the ceiling light -->
+        <path d="M154 0h16v5h-16z" fill="#0f0e0d" />
+        <path id="ceilingShade" d="M132 5h60q-5 15-30 15t-30-15z" />
+        <!-- desk, screen, lamp stand, chair and plant -->
+        <g fill="#0f0e0d">
+          <path d="M150 116h240v6H150zM160 122h6v16h-6zM374 122h6v16h-6z" />
+          <rect x="192" y="58" width="90" height="50" rx="3" />
+          <path d="M231 108h12v6h-12zM220 113h34v3h-34z" />
+          <path d="M345 84h4v30h-4zM334 113h26v3h-26z" />
+          <path
+            d="M106 138v-34q0-9 9-9h12q9 0 9 9v20h20q5 0 5 5v9z"
+            opacity=".92"
+          />
+          <path d="M300 116v-9h15v9zM306 107q-11-6-8-18 9 4 9 15 2-14 11-17 0 14-10 20z" />
+        </g>
+        <path id="lampShade" d="M334 60h26l9 25h-44z" />
+        <!-- the screen shows a picture during screen sync, and bars during music sync -->
+        <rect id="screen" x="195" y="61" width="84" height="44" rx="1.5" />
+        <path
+          id="musicBars"
+          fill="#fff"
+          opacity=".85"
+          d="M212 96V84h5v12zM222 96V74h5v22zM232 96V80h5v16zM242 96V70h5v26zM252 96V78h5v18zM262 96V86h5v10z"
+        />
+      </svg>
+      <button id="ceilingButton" aria-label="Ceiling on or off"></button>
+      <button id="lampButton" aria-label="Lamp on or off"></button>
+      <button id="allButton"></button>
+    </div>
+
+    <main>
+      <section id="lights"></section>
+
+      <!-- the scenes, or the colour of one light in their place -->
+      <section id="scenes">
+        <div id="whiteScenes" class="pictures"></div>
+        <div id="colourScenes" class="pictures small"></div>
+      </section>
+      <section id="colour" hidden></section>
+
+      <section class="rows">
+        <div class="row">
+          <span>Sync</span>
+          <div id="sync" class="choices"></div>
+        </div>
+        <div id="strengthRow" class="row">
+          <span>Strength</span>
+          <div id="strength" class="choices"></div>
+        </div>
+        <div id="fadeRow" class="row">
+          <span>Fade off</span>
+          <div id="fade" class="choices separate"></div>
+        </div>
+        <div id="note"></div>
+      </section>
+
+      <section id="pcRows" class="rows">
+        <div id="soundRow" class="row">
+          <span>Sound</span>
+          <div id="sound" class="choices"></div>
+        </div>
+        <div id="powerRow" class="row">
+          <span>Power</span>
+          <div id="power" class="choices"></div>
+        </div>
+      </section>
+    </main>
+
+    <script src="js/core.js"></script>
+    <script src="js/light-tools.js"></script>
+    <script src="js/scene-pictures.js"></script>
+    <script src="js/power-mode-icons.js"></script>
+    <script src="js/lights-window.js"></script>
+  </body>
+</html>

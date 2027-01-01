@@ -12,6 +12,7 @@ The PC runs a small Python server. The tablet runs its own small server, so the 
 - **Media:** now playing, synced lyrics, Spotify library, volume per app, sound outputs, all microphones off, monitor brightness and night light
 - **Gaming:** Discord calls, Steam games and play time, FPS, temperatures and fans, power modes, monitor modes, and a Game mode button that closes some programs and opens Steam
 - **Lights:** scenes, colours, screen sync, music sync, warmer light after sunset, sleep fade, wake-up light
+- **Lights window:** a small window on the PC for the lights, the sound output and the power mode, one key away
 - **Weather:** forecast, air quality, moon, rain radar
 - **Standby:** clock, photo frame, music visualizer, FPS while you play, your next appointments, and what to wear today
 - **Alerts:** rain on the way, low battery, high temperatures, a full disk, finished downloads, and time for a break
@@ -31,6 +32,12 @@ The PC runs a small Python server. The tablet runs its own small server, so the 
 ![The Gaming page during a Discord call](docs/gaming.png)
 
 ![Standby while music plays](docs/standby.png)
+
+### On the PC
+
+The small [Lights window](#lights-window-optional) opens with **Ctrl+Alt+L**: scenes, the colour of one light, and screen sync.
+
+![The Lights window with a scene, with the colours of one light, and during screen sync](docs/lights-window.png)
 
 ### On the iPhone
 
@@ -58,6 +65,7 @@ Everything else is optional:
 | For | You need |
 | --- | --- |
 | Lights | Xiaomi/Yeelight Wi-Fi lamps and their tokens ([how to get them](#lights)) |
+| Lights window | The lights, and Microsoft Edge, which comes with Windows |
 | Tablet | Android 9 or newer, with Termux, Termux:API and Termux:Boot |
 | iPhone | The home Wi-Fi, and the Shortcuts app for Send to PC and Alarm lights |
 | GPU numbers | An NVIDIA card |
@@ -128,6 +136,27 @@ Stop the server, put the lamps in `config.json`, and start it again:
 ```
 
 The tablet needs the same list in `tablet/tablet_config.json`, so it can run the lights while the PC is off.
+
+### Lights window (optional)
+
+A small window on the PC, for when the tablet is out of reach. Make its shortcut once:
+
+```powershell
+.venv\Scripts\python lights_shortcut.py
+```
+
+This puts **Lights** in the Start menu, with the key **Ctrl+Alt+L**. The key opens the window, brings it to the front, or closes it when it is in front already. Right-click its button on the taskbar to pin it there. `lights_shortcut.py --remove` takes the shortcut away again.
+
+| In the window | What it does |
+| --- | --- |
+| Click a light in the drawn room, or its bulb | Turns it on or off |
+| The round colour button | White tones and colours, for one light or for all |
+| `1` `2` `3` `4` | Bright, Relax, Movie, Night |
+| `0` | All lights off, or on again |
+| Up and down arrows, mouse wheel | Brightness |
+| `Esc` | Closes the colours, then the window |
+
+The room shows a ceiling light and a lamp. The panel tells them apart by their names in `config.json`: one with `ceiling` in it, one with `lamp`, `desk`, `table` or `floor`. With other names, the first light is the ceiling light. Lights that are not in the drawing still have their own line below it.
 
 ### Tablet
 
@@ -206,7 +235,7 @@ Most settings are in the panel, behind the gear. The rest are in `config.json`. 
 ## Updating and changing it
 
 - Restart the server after changing a Python file. If it starts by itself, signing out of Windows and back in does it.
-- Changes in `web` show up on the PC at once. Other devices get the page in `tablet/index.html`, if you built one, so build it again when you are happy with the changes.
+- Changes in `web` show up on the PC at once, also in the Lights window when you open it again. Other devices get the page in `tablet/index.html`, if you built one, so build it again when you are happy with the changes.
 - The tablet fetches the new page, `tablet_server.py` and `yeelight.py` from the PC by itself, within about a minute.
 
 ## If something doesn't work
@@ -216,6 +245,8 @@ Most settings are in the panel, behind the gear. The rest are in `config.json`. 
 | Another device can't open the panel | Same Wi-Fi, not a guest network. Run `setup_admin.ps1`, or allow port 8765 in the Windows firewall |
 | "Not connected" | Open the link with the key again, from `/connect` |
 | A lamp doesn't answer | Check that it has power. The panel finds a lamp with a new address by itself, within a few minutes. After a reset, or when added to the app again, it usually has a new token |
+| The Lights window doesn't open | It needs Microsoft Edge. If the panel's server isn't running, the window tries to start it, which works after `setup_admin.ps1`; otherwise start `server.py` first |
+| Ctrl+Alt+L does nothing | Run `lights_shortcut.py` again. Another program may use the same key: change it in the shortcut's **Properties** |
 | No temperatures or FPS | They need `setup_admin.ps1` and the two programs. FPS shows only while the Gaming page is open or a Steam game runs |
 | Discord doesn't connect | It has to run on the same PC, not in the browser. `/discord` on the PC says what is missing |
 | No notifications | Windows settings, Privacy & security > Notifications: let apps access them |
@@ -254,6 +285,8 @@ If you share a log or a screenshot when you ask for help, check it for your key,
 | `panel/remote.py` | the PC side of Remote and Send to PC |
 | `panel/discord.py`, `panel/discord_pipe.py` | Discord: the state of the call, and the connection to the app |
 | `panel/steam.py`, `panel/control_center.py` | Steam's games and play time, and the power modes |
+| `lights_window.pyw`, `lights_shortcut.py` | open the Lights window, and make its shortcut |
+| `web/lights-window.html`, `panel/lights_window.py` | the Lights window's page, and its part of the server |
 | `webpage.py` | joins `web/` into one page |
 | `phone_link.py` | makes the QR code for the phone, through the tablet |
 | `yeelight.py` | the lights, used by both the PC and the tablet |

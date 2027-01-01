@@ -1,9 +1,9 @@
-"""Puts the panel page together.
+"""Puts the pages together.
 
-The page is written as separate files in web/, but the tablet keeps a copy for when the PC is off,
-so it is always sent as one file, with the styles, fonts and scripts inside.
+A page is written as separate files in web/, but the tablet keeps a copy for when the PC is off,
+so it is always sent as one file, with the styles, fonts, icon and scripts inside.
 
-    python webpage.py tablet/index.html      write that one file (needed once, to set up the tablet)
+    python webpage.py tablet/index.html      write the panel's page (needed once, to set up the tablet)
 """
 
 import base64
@@ -16,6 +16,7 @@ STYLES = re.compile(r'(?:[ \t]*<link rel="stylesheet" href="css/.+\n)+')
 SCRIPTS = re.compile(r'(?:[ \t]*<script src="js/.+\n)+')
 
 FONTS = re.compile(r"url\('\.\./(fonts/[\w-]+\.woff2)'\)")
+ICON = re.compile(r'(?<=<link rel="icon" href=")img/[\w-]+\.svg')
 
 
 def _join(tags):
@@ -24,13 +25,18 @@ def _join(tags):
     return "\n".join((WEB / name).read_text(encoding="utf-8") for name in names)
 
 
+def _data_url(name, kind):
+    data = base64.b64encode((WEB / name).read_bytes()).decode()
+    return f"data:{kind};base64,{data}"
+
+
 def _font(m):
-    data = base64.b64encode((WEB / m[1]).read_bytes()).decode()
-    return f"url(data:font/woff2;base64,{data})"
+    return f"url({_data_url(m[1], 'font/woff2')})"
 
 
-def build():
-    html = (WEB / "index.html").read_text(encoding="utf-8")
+def build(page="index.html"):
+    html = (WEB / page).read_text(encoding="utf-8")
+    html = ICON.sub(lambda m: _data_url(m[0], "image/svg+xml"), html)
     html = STYLES.sub(lambda m: f"<style>\n{FONTS.sub(_font, _join(m[0]))}</style>\n", html)
     # one function around all scripts: they share their variables, and nothing leaks out of it
     return SCRIPTS.sub(lambda m: f"<script>\n(() => {{\n{_join(m[0])}}})();\n</script>\n", html)

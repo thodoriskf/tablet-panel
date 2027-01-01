@@ -35,8 +35,6 @@ function lightsNow() {
     moDraw();
   }
 }
-const lightRgb = (b) =>
-  b.mode === 1 ? [(b.rgb >> 16) & 255, (b.rgb >> 8) & 255, b.rgb & 255] : kelvinRgb(b.ct || 2700);
 const lightSync = () => !!(autoSt.screen_sync || autoSt.music_sync);
 const lightState = (b) =>
   !b.online
@@ -342,27 +340,9 @@ document.addEventListener('click', (e) => {
 });
 // ring around the scene the lights are showing right now (read from the lights, so it's right after a reload too)
 function galDraw(list) {
-  const on = list.map((b, i) => ({ ...b, i })).filter((b) => b.online),
-    near = (a, b, d) => Math.abs(a - b) <= d;
-  const is = (test) => on.length > 0 && !lightSync() && on.every((b) => b.on && test(b));
-  const cur =
-    (
-      GAL.find((s) =>
-        is((b) => {
-          const c = hex2int(s.c[b.i % s.c.length]);
-          return (
-            b.mode === 1 &&
-            near(b.bright, s.b, 2) &&
-            [16, 8, 0].every((k) => near((b.rgb >> k) & 255, (c >> k) & 255, 4))
-          );
-        }),
-      ) || {}
-    ).id || '';
-  const sc = autoSt.scenes || SCENE_VALUES;
-  const white =
-    Object.keys(sc).find((k) =>
-      is((b) => b.mode === 2 && near(b.bright, sc[k][0], 1) && near(b.ct, sc[k][1], 40)),
-    ) || '';
+  const { colour: cur, white } = lightSync()
+    ? { colour: '', white: '' }
+    : shownScene(list, autoSt.scenes || SCENE_VALUES);
   if (galDraw.k === cur + '|' + white) return;
   galDraw.k = cur + '|' + white;
   each('[data-gal]', (b) => b.classList.toggle('sel', b.dataset.gal === cur));

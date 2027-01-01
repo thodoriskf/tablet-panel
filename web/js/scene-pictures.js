@@ -131,3 +131,26 @@ const artUrl = (kind, c) =>
       { type: 'image/svg+xml' },
     ),
   );
+
+// The scene that the lights are showing right now: { colour, white }, each a scene's id or ''.
+// Lights round the numbers they are given, so nearly the same counts as the same.
+function shownScene(list, whiteScenes) {
+  const online = list.map((b, i) => ({ ...b, i })).filter((b) => b.online);
+  const all = (test) => online.length > 0 && online.every((b) => b.on && test(b));
+  const near = (a, b, most) => Math.abs(a - b) <= most;
+  const nearColour = (a, b) =>
+    [16, 8, 0].every((shift) => near((a >> shift) & 255, (b >> shift) & 255, 4));
+  const colour = GAL.find((s) =>
+    all(
+      (b) =>
+        b.mode === 1 &&
+        near(b.bright, s.b, 2) &&
+        nearColour(b.rgb, hex2int(s.c[b.i % s.c.length])),
+    ),
+  );
+  const white = Object.keys(whiteScenes).find((k) => {
+    const [bright, kelvin] = whiteScenes[k];
+    return all((b) => b.mode === 2 && near(b.bright, bright, 1) && near(b.ct, kelvin, 40));
+  });
+  return { colour: colour ? colour.id : '', white: white || '' };
+}
