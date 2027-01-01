@@ -140,6 +140,8 @@ class Spotify:
         try:
             with urllib.request.urlopen(req, timeout=10) as r:
                 raw = r.read()
+                if method != "GET":
+                    return None  # the reply to a command isn't always JSON, and nothing needs it
                 return json.loads(raw) if raw.strip() else None
         except urllib.error.HTTPError as e:
             if e.code == 401 and _retry:

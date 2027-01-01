@@ -235,6 +235,7 @@ class Lights:
         self._search_at, self._searches, self._searching = 0.0, 0, False
         self.state = {}
         self.lock = threading.Lock()
+        self.switching = threading.Lock()  # one start or stop of a sync at a time
         self.state_at = 0.0
         self.busy = False
         self.pool = ThreadPoolExecutor(max_workers=4)
@@ -343,22 +344,23 @@ class Lights:
                 w["mins"] = max(5, min(60, int(wake["mins"])))
             self._wake_done = None
         if screen_sync is not None or music_sync is not None:
-            want_s = a["screen_sync"] if screen_sync is None else bool(screen_sync)
-            want_m = a["music_sync"] if music_sync is None else bool(music_sync)
-            if screen_sync:
-                want_m = False  # one sync mode at a time
-            if music_sync:
-                want_s = False
-            was, now_on = self._syncing(), want_s or want_m
-            if now_on and not was:
-                self._sync_start()  # connections ready before the loop starts streaming
-            elif was and not now_on:
-                a["screen_sync"] = a["music_sync"] = False  # stop the loop first, then restore the bulbs
-                time.sleep(0.25)
-                self._sync_stop()
-            if (want_s, want_m) != (a["screen_sync"], a["music_sync"]):
-                self._sync = {}
-            a["screen_sync"], a["music_sync"] = want_s, want_m
+            with self.switching:  # a second "off" returns only once the first has put the lights back
+                want_s = a["screen_sync"] if screen_sync is None else bool(screen_sync)
+                want_m = a["music_sync"] if music_sync is None else bool(music_sync)
+                if screen_sync:
+                    want_m = False  # one sync mode at a time
+                if music_sync:
+                    want_s = False
+                was, now_on = self._syncing(), want_s or want_m
+                if now_on and not was:
+                    self._sync_start()  # connections ready before the loop starts streaming
+                elif was and not now_on:
+                    a["screen_sync"] = a["music_sync"] = False  # stop the loop first, then restore the bulbs
+                    time.sleep(0.25)
+                    self._sync_stop()
+                if (want_s, want_m) != (a["screen_sync"], a["music_sync"]):
+                    self._sync = {}
+                a["screen_sync"], a["music_sync"] = want_s, want_m
         if warmth is not None:
             a["warmth"] = warmth
             if warmth:
@@ -753,7 +755,7 @@ class Lights:
         # snapshot once: the UI thread may change zones mid-tick (that used to raise KeyError)
         zmap = {ip: a["zones"].get(ip, "all") for ip in list(self.devs)}
         res = self._screen_targets(set(zmap.values()))
-        if res is None:
+        if res is None or not a["screen_sync"]:  # switched off while it waited for the picture
             return
         for ip, z in zmap.items():
             col, lum = res.get(z) or res[next(iter(res))]
